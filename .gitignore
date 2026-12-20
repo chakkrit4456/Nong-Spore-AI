@@ -4,3 +4,5 @@ uploads/
 __pycache__/
 ~$*
 firmware/**/config.h
+firmware/nong_spore_ai_ready/
+firmware/*.zip

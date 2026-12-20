@@ -181,7 +181,8 @@ def settings_json(s):
 
 
 # ---------------- Auth ----------------
-PUBLIC = {"/api/ingest", "/healthz", "/login", "/api/login", "/img/mascot.webp"}
+PUBLIC = {"/api/ingest", "/healthz", "/login", "/api/login", "/img/mascot.webp",
+          "/img/nong-spore-logo.png", "/img/nong-spore-icon.png"}
 _fails = {}  # ip -> (count, first_ts) จำกัดการเดารหัสผ่าน
 
 

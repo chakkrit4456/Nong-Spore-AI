@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nong Spore AI</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f7d4f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 7 0 0 1 18 0z'/%3E%3Cpath d='M9 12v6a3 3 0 0 0 6 0v-6'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="/img/nong-spore-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="/vendor/chart.umd.min.js"></script>
@@ -17,8 +17,9 @@ body{margin:0;background:radial-gradient(1200px 500px at 85% -10%,color-mix(in s
 .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 .i.lg{width:22px;height:22px}
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-header h1{font-size:18px;margin:0;flex:1;min-width:180px;display:flex;gap:10px;align-items:center}
-header h1 .logo{width:38px;height:38px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center}
+header h1{margin:0;flex:1;min-width:180px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1 .logo{display:block;width:min(180px,100%);height:auto;border-radius:12px}
+@media(max-width:900px){header h1 small{display:none!important}}
 header h1 small{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--acc2);font-size:13px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}.dot.demo{background:var(--warn)}
@@ -114,13 +115,11 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 .chat-st{font-size:12px;color:var(--mute);padding:0 12px 8px;min-height:8px}.chat-f button{padding:0 12px}
 .kpi:hover{transform:translateY(-2px);box-shadow:0 14px 30px -14px rgba(0,0,0,.25)}
 header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,transparent)!important}
-header h1 .logo{background:linear-gradient(135deg,#2f7d4f,#5fc287)!important;box-shadow:0 4px 12px -4px #2f7d4f}
 .kpi .lbl .i{color:var(--acc)}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-mush" viewBox="0 0 24 24"><path d="M3 12a9 7 0 0 1 18 0z"/><path d="M9 12v6a3 3 0 0 0 6 0v-6"/></symbol>
   <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
   <symbol id="i-fan" viewBox="0 0 24 24"><path d="M10.83 16.38a6.08 6.08 0 0 1-8.62-7l5.41 1.45a6.08 6.08 0 0 1 7-8.62l-1.45 5.41a6.08 6.08 0 0 1 8.62 7l-5.41-1.45a6.08 6.08 0 0 1-7 8.62l1.45-5.41Z"/><path d="M12 12v.01"/></symbol>
@@ -159,7 +158,7 @@ header h1 .logo{background:linear-gradient(135deg,#2f7d4f,#5fc287)!important;box
 <script>const I=(n,c="")=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;</script>
 
 <header>
-  <h1><span class="logo"><svg class="i lg"><use href="#i-mush"/></svg></span><span>Nong Spore AI <small>ระบบติดตามโรงเรือนเพาะเห็ด · ESP32 + DHT11 ×2</small></span></h1>
+  <h1><img class="logo" src="/img/nong-spore-logo.png?v=clear" width="2172" height="724" alt="Nong Spore AI" draggable="false"><small>ระบบติดตามโรงเรือนเพาะเห็ด · ESP32 + DHT11 ×2</small></h1>
   <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connTxt">กำลังโหลด...</span></span>
   <span class="seg" id="demoSeg" title="สลับแหล่งข้อมูล"><button data-d="1" class="on">จำลอง</button><button data-d="0">จริง</button></span>
   <span class="pill"><svg class="i"><use href="#i-user"/></svg><span id="meName">-</span></span>
