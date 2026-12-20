@@ -2,9 +2,39 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a211b" media="(prefers-color-scheme: dark)">
+<meta name="application-name" content="น้องสปอร์">
+<meta name="apple-mobile-web-app-title" content="น้องสปอร์">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/icons/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-640x1136.png">
+<link rel="apple-touch-startup-image" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-2048x2732.png">
+<link rel="apple-touch-startup-image" media="(device-width:834px) and (device-height:1194px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-1668x2388.png">
+<link rel="apple-touch-startup-image" media="(device-width:820px) and (device-height:1180px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-1640x2360.png">
+<link rel="apple-touch-startup-image" media="(device-width:834px) and (device-height:1112px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-1668x2224.png">
+<link rel="apple-touch-startup-image" media="(device-width:810px) and (device-height:1080px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-1620x2160.png">
+<link rel="apple-touch-startup-image" media="(device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-1536x2048.png">
+<link rel="apple-touch-startup-image" media="(device-width:744px) and (device-height:1133px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/icons/splash/splash-1488x2266.png">
 <title>Nong Spore AI</title>
-<link rel="icon" type="image/png" href="/img/nong-spore-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="/vendor/chart.umd.min.js"></script>
@@ -56,7 +86,7 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-temp
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
 .gal figcaption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11px;padding:10px 6px 4px}
 .gal .del{position:absolute;top:4px;right:4px;padding:2px 5px;background:rgba(0,0,0,.55)}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);cursor:pointer}
+.drop{display:block;margin-top:4px;border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);cursor:pointer}
 .drop.over{border-color:var(--acc);color:var(--acc)}
 .ana{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;font-size:14px}
 .ana h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -143,6 +173,67 @@ main>[data-page].pg-in{animation:pgIn .55s cubic-bezier(.22,1,.36,1) both}
   body.side-mini #side a,body.side-mini #side .st{justify-content:flex-start;padding-left:12px;padding-right:12px}
   body.side-mini #side .grp{height:auto;margin:10px 10px 2px}
 }
+/* ---------- ติดตั้งเป็นแอป + รองรับทุกจอ ---------- */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+header{padding-top:calc(10px + var(--sat));padding-right:calc(16px + var(--sar));box-shadow:inset 0 var(--sat) 0 0 #08261b}
+#side{padding-top:calc(14px + var(--sat));padding-bottom:calc(12px + var(--sab));padding-left:calc(12px + var(--sal));width:calc(var(--sw) + var(--sal));box-shadow:inset 0 var(--sat) 0 0 #08261b,4px 0 24px -16px rgba(0,0,0,.35)}
+body{padding-left:calc(var(--sw) + var(--sal))}
+main{padding-bottom:calc(16px + var(--sab));padding-right:calc(16px + var(--sar))}
+#chatFab{bottom:calc(10px + var(--sab));right:calc(14px + var(--sar))}
+#chatBox{bottom:calc(20px + var(--sab))}
+table{font-variant-numeric:tabular-nums}
+img,canvas,video{max-width:100%}
+#instBtn{width:100%;justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:12px;white-space:nowrap;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#9be15d));box-shadow:0 8px 18px -10px var(--acc);animation:instGlow 2.8s ease-in-out infinite}
+#instBtn[hidden]{display:none}#instBtn .i{flex:none}
+@keyframes instGlow{50%{box-shadow:0 8px 26px -6px var(--acc)}}
+body.side-mini #instBtn{justify-content:center;padding-left:0;padding-right:0}
+@media(min-width:901px){body.side-mini #instBtn .lbl{display:none}}
+#instBar{position:fixed;z-index:35;left:calc(var(--sw) + var(--sal) + 16px);bottom:calc(16px + var(--sab));width:min(430px,calc(100vw - var(--sw) - 150px));
+  display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 18px 50px -18px rgba(0,0,0,.45);animation:instIn .5s cubic-bezier(.34,1.56,.64,1) both}
+#instBar[hidden]{display:none}
+#instBar>img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
+#instBar b{display:block;font-size:15px}#instBar p{margin:3px 0 0;font-size:13px;color:var(--mute);line-height:1.55}
+#instBar .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#instBar .x{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0;border-radius:50%;background:transparent;color:var(--mute)}
+#instBar .k{display:inline-flex;align-items:center;justify-content:center;vertical-align:-5px;width:22px;height:22px;border-radius:6px;background:var(--acc2);color:var(--acc);margin:0 2px}
+#instBar .k .i{width:15px;height:15px}
+#instBar ol{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.7;color:var(--ink)}
+#instArrow{position:fixed;z-index:36;left:50%;bottom:calc(4px + var(--sab));translate:-50% 0;color:var(--acc);animation:arr 1.1s ease-in-out infinite;pointer-events:none}
+#instArrow[hidden]{display:none}#instArrow .i{width:34px;height:34px;stroke-width:2.6;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+@keyframes arr{50%{transform:translateY(8px)}}
+@keyframes instIn{from{opacity:0;transform:translateY(30px) scale(.94)}to{opacity:1;transform:none}}
+@media(max-width:900px){
+  body,body.side-mini{padding-left:0}
+  #side,body.side-mini #side{width:calc(var(--sw) + var(--sal))}
+  #instBar{left:calc(10px + var(--sal));right:calc(10px + var(--sar));width:auto;bottom:calc(112px + var(--sab))}
+  input,select,textarea{font-size:16px}
+}
+@media(max-width:600px){
+  header{gap:8px;flex-wrap:nowrap;padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar))}
+  header h1{min-width:0;flex:1 1 0}header h1 .logo{width:min(150px,100%)}
+  header>button.ghost{width:40px;height:40px;min-height:40px;padding:0;flex:none}
+  #btnLogout{font-size:0;gap:0}
+  header .pill{flex:none;white-space:nowrap}
+  body.inst-open #mBubble{display:none}
+  header .pill{font-size:12px;padding:4px 8px}
+  main{padding:10px;padding-bottom:calc(110px + var(--sab));gap:10px}
+  .card{padding:13px;border-radius:16px}
+  .pagehd h2{font-size:19px}
+  #chatFab{width:76px}
+  #mBubble{right:94px;bottom:calc(52px + var(--sab))}
+}
+@media(max-width:600px){header .pill:has(#meName){display:none}}@media(max-width:340px){#connTxt{display:none}}
+@media(pointer:coarse){button,#side a,select{min-height:40px}button.sm{min-height:34px}input[type=checkbox]{width:20px;height:20px}}
+@media(display-mode:standalone),(display-mode:minimal-ui){
+  html,body{overscroll-behavior-y:none}
+  #side .brand,#side a,header h1,.pagehd{-webkit-user-select:none;user-select:none}
+  #side a{-webkit-touch-callout:none}
+}
+@media(prefers-reduced-motion:reduce){#instBtn,#instBar,#instArrow{animation:none}}
 @media(prefers-reduced-motion:reduce){#side,#side *,body,main>[data-page].pg-in{transition:none!important;animation:none!important}}
 table.sens{margin-top:12px;font-size:13px}.sens .bad{color:var(--bad);font-weight:500}@keyframes sp{to{transform:rotate(360deg)}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:transparent;color:var(--ink);border-radius:0;padding:4px 10px;font-weight:400}.seg button.on{background:var(--acc);color:#fff}
@@ -228,6 +319,9 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
   <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/></symbol>
   <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
@@ -270,11 +364,18 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
     <a href="#users" data-go="users" data-tip="ผู้ใช้งาน"><svg class="i"><use href="#i-users"/></svg><span class="lbl">ผู้ใช้งาน</span><span class="bd" id="bd-users"></span></a>
   </nav>
   <div class="foot">
+    <button id="instBtn" type="button" title="ติดตั้งเป็นแอปบนเครื่อง" hidden><svg class="i"><use href="#i-download"/></svg><span class="lbl">ติดตั้งแอป</span></button>
     <div class="st" title="สถานะบอร์ด"><span class="dot" id="sideDot"></span><span id="sideConn">-</span></div>
     <button id="sideTog" type="button" aria-label="ย่อ/ขยายเมนู"><svg class="i"><use href="#i-chev"/></svg><span class="lbl">ย่อเมนู</span></button>
   </div>
 </aside>
 <div id="sideScrim"></div>
+<div id="instBar" role="dialog" aria-label="ติดตั้งแอป" hidden>
+  <img src="/icons/icon-192.png" alt="" width="52" height="52">
+  <div style="flex:1;min-width:0;padding-right:22px"><b>ติดตั้ง "น้องสปอร์" เป็นแอป</b><div id="instBody"></div></div>
+  <button class="x" id="instX" type="button" aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button>
+</div>
+<div id="instArrow" hidden><svg class="i"><use href="#i-down"/></svg></div>
 <header>
   <button class="ghost" id="sideBtn" aria-label="เปิดเมนู"><svg class="i"><use href="#i-menu"/></svg></button>
   <h1><img class="logo" src="/img/nong-spore-logo.png?v=clear" width="2172" height="724" alt="Nong Spore AI" draggable="false"><small>ระบบติดตามโรงเรือนเพาะเห็ด · ESP32 + DHT11 ×2</small></h1>
@@ -671,7 +772,7 @@ $("clrLog").onclick=async()=>{if(!confirm("ล้างบันทึกเห�
 document.querySelectorAll("#rangeSeg button").forEach(b=>{b.classList.toggle("on",+b.dataset.h===rangeH);b.onclick=()=>{rangeH=+b.dataset.h;store.set("ns_range",rangeH);
   document.querySelectorAll("#rangeSeg button").forEach(x=>x.classList.toggle("on",x===b));loadHistory()}});
 $("btnTheme").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-  const n=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=n;store.set("ns_theme",n);if(chart){chart.destroy();chart=null}renderChart()};
+  const n=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=n;store.set("ns_theme",n);syncThemeColor();if(chart){chart.destroy();chart=null}renderChart()};
 
 function mascot(state,on){document.querySelectorAll(".mascot").forEach(m=>m.classList.toggle(state,on))}
 let bubbleTimer;
@@ -954,6 +1055,46 @@ $("cuAdd").onclick=()=>{LN.custom=readForm().custom;LN.custom.push({id:Math.rand
 $("lnCustom").onclick=e=>{const d=e.target.closest("[data-d]");if(d){d.classList.toggle("on");return}
   if(e.target.closest("[data-cdel]")){LN.custom=readForm().custom;LN.custom.splice(+e.target.closest("[data-c]").dataset.c,1);renderCustom()}};
 loadCrop();loadPhotos();loadLine();setInterval(loadCrop,300000);setInterval(loadPhotos,120000);
+
+/* ---------- ติดตั้งเป็นแอป (PWA) ---------- */
+(()=>{
+  const ua=navigator.userAgent,iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),
+    android=/Android/i.test(ua),ff=/Firefox|FxiOS/.test(ua),samsung=/SamsungBrowser/.test(ua),
+    macSafari=!iOS&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/.test(ua),
+    iosSafari=iOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua),iPad=iOS&&!/iPhone|iPod/.test(ua);
+  const standalone=()=>matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true;
+  let deferred=null;
+  const bar=$("instBar"),body=$("instBody"),btn=$("instBtn"),arrow=$("instArrow");
+  const K=(i)=>`<span class="k"><svg class="i"><use href="#i-${i}"/></svg></span>`;
+  function guide(){
+    if(deferred)return `<p>เปิดได้จากไอคอนบนหน้าจอหลักเหมือนแอปทั่วไป เต็มจอ เร็วขึ้น ไม่มีแถบเบราว์เซอร์</p><div class="row"><button id="instGo" type="button">${K("download").replace('class="k"','class="k" style="background:transparent;color:#fff"')}ติดตั้งเลย</button><button class="ghost" id="instLater" type="button">ไว้ทีหลัง</button></div>`;
+    if(iOS)return `<ol><li>แตะปุ่มแชร์ ${K("share")} ${iosSafari?(iPad?"ที่มุมขวาบน":"ที่แถบด้านล่าง"):"ในเมนูของเบราว์เซอร์"}</li><li>เลื่อนลงแล้วเลือก <b style="display:inline">"เพิ่มไปยังหน้าจอโฮม"</b> ${K("plus")}</li><li>แตะ <b style="display:inline">"เพิ่ม"</b> มุมขวาบน</li></ol>`;
+    if(android&&ff)return `<ol><li>แตะเมนู ${K("dots")} มุมขวา</li><li>เลือก <b style="display:inline">"ติดตั้ง"</b> หรือ <b style="display:inline">"เพิ่มไปยังหน้าจอหลัก"</b></li></ol>`;
+    if(android)return `<ol><li>แตะเมนู ${K("dots")} มุมขวาบน</li><li>เลือก <b style="display:inline">"ติดตั้งแอป"</b> หรือ <b style="display:inline">"เพิ่มลงในหน้าจอหลัก"</b></li></ol>`;
+    if(macSafari)return `<ol><li>เมนู <b style="display:inline">ไฟล์ (File)</b></li><li>เลือก <b style="display:inline">"เพิ่มไปยัง Dock (Add to Dock)"</b></li></ol>`;
+    return `<p>ใช้เมนูของเบราว์เซอร์ แล้วเลือก "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก" (แนะนำ Chrome หรือ Edge)</p>`;
+  }
+  const canGuide=()=>!!deferred||iOS||android||macSafari;
+  function show(){if(standalone())return;body.innerHTML=guide();bar.hidden=false;document.body.classList.add("inst-open");
+    arrow.hidden=!(iosSafari&&!iPad&&!deferred);
+    const go=$("instGo");if(go)go.onclick=install;const l=$("instLater");if(l)l.onclick=hide}
+  function hide(){bar.hidden=true;document.body.classList.remove("inst-open");arrow.hidden=true;store.set("ns_inst_skip",Date.now())}
+  async function install(){if(!deferred){show();return}bar.hidden=true;document.body.classList.remove("inst-open");deferred.prompt();
+    const r=await deferred.userChoice.catch(()=>({}));deferred=null;
+    if(r.outcome!=="accepted"){store.set("ns_inst_skip",Date.now());refresh()}}
+  function refresh(){btn.hidden=standalone()||!canGuide()}
+  function auto(){const skip=+store.get("ns_inst_skip",0);
+    if(!standalone()&&canGuide()&&Date.now()-skip>3*864e5)setTimeout(()=>{if(bar.hidden)show()},5000)}
+  btn.onclick=()=>{bar.hidden?show():hide()};$("instX").onclick=hide;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;refresh();if(!bar.hidden)show()});
+  addEventListener("appinstalled",()=>{deferred=null;bar.hidden=true;arrow.hidden=true;document.body.classList.remove("inst-open");refresh();try{bubble("ติดตั้งแอปน้องสปอร์เรียบร้อย! เปิดได้จากหน้าจอหลักเลยครับ")}catch{}});
+  if(standalone())document.body.classList.add("app");
+  refresh();auto();
+  if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+})();
+function syncThemeColor(){const c=getComputedStyle(document.body).getPropertyValue("--card").trim();
+  if(!c)return;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.setAttribute("content",c);m.removeAttribute("media")})}
+syncThemeColor();matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",syncThemeColor);
 </script>
 </body>
 </html>

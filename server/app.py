@@ -183,7 +183,8 @@ def settings_json(s):
 
 # ---------------- Auth ----------------
 PUBLIC = {"/api/ingest", "/healthz", "/api/line/webhook", "/login", "/api/login", "/img/mascot.webp",
-          "/img/nong-spore-logo.png", "/img/nong-spore-icon.png"}
+          "/img/nong-spore-logo.png", "/img/nong-spore-icon.png",
+          "/manifest.webmanifest", "/sw.js", "/offline.html", "/favicon.ico", "/apple-touch-icon.png"}
 _fails = {}  # ip -> (count, first_ts) จำกัดการเดารหัสผ่าน
 
 
@@ -204,7 +205,7 @@ def current_user():
 
 @app.before_request
 def require_login():
-    if request.path in PUBLIC or request.path.startswith("/line-img/"):
+    if request.path in PUBLIC or request.path.startswith(("/line-img/", "/icons/")):
         return None
     g.user = current_user()
     if g.user is None:
@@ -610,6 +611,31 @@ app.register_blueprint(farm.bp)
 @app.get("/")
 def index():
     return send_from_directory(os.path.join(BASE, "static"), "index.html", max_age=0)
+
+
+# ---------------- ติดตั้งเป็นแอป (PWA) ----------------
+@app.get("/manifest.webmanifest")
+def manifest():
+    r = send_from_directory(os.path.join(BASE, "static"), "manifest.webmanifest", max_age=3600)
+    r.mimetype = "application/manifest+json"
+    return r
+
+
+@app.get("/sw.js")
+def service_worker():
+    r = send_from_directory(os.path.join(BASE, "static"), "sw.js", max_age=0)
+    r.headers["Service-Worker-Allowed"] = "/"
+    return r
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return send_from_directory(os.path.join(BASE, "static", "icons"), "favicon-32.png", max_age=86400)
+
+
+@app.get("/apple-touch-icon.png")
+def apple_icon():
+    return send_from_directory(os.path.join(BASE, "static", "icons"), "apple-touch-icon.png", max_age=86400)
 
 
 @app.get("/<path:p>")
