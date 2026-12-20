@@ -75,6 +75,75 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-temp
 .lg{font-size:13px;max-height:220px;overflow:auto}.lg div{padding:5px 0;border-bottom:1px solid var(--line);white-space:pre-wrap}
 .lg .no{color:var(--bad)}
 .days button{padding:2px 7px;font-size:12px}
+/* ---- แถบเมนูด้านซ้าย ---- */
+:root{--sw:256px}
+body.side-mini{--sw:78px}
+body{padding-left:var(--sw);transition:padding-left .28s cubic-bezier(.4,0,.2,1)}
+#side{position:fixed;left:0;top:0;bottom:0;width:var(--sw);z-index:40;display:flex;flex-direction:column;gap:6px;padding:14px 12px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 10%,var(--card)) 0%,var(--card) 42%);border-right:1px solid var(--line);
+  box-shadow:4px 0 24px -16px rgba(0,0,0,.35);transition:width .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1);overflow:hidden}
+#side .brand{display:flex;align-items:center;gap:10px;padding:4px 4px 12px;border-bottom:1px solid var(--line);margin-bottom:6px;min-height:52px}
+#side .brand img{width:44px;height:44px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.2))}
+#side .brand b{font-size:16px;line-height:1.15;white-space:nowrap}#side .brand b small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+#side nav{position:relative;display:flex;flex-direction:column;gap:4px;flex:1;overflow-y:auto;overflow-x:hidden}
+#side .ind{position:absolute;left:0;right:0;top:0;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#9be15d));
+  box-shadow:0 10px 22px -10px var(--acc);z-index:0;opacity:0;pointer-events:none;
+  transition:top .45s cubic-bezier(.34,1.56,.64,1),height .3s,opacity .2s}
+#side .ind::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);
+  background-size:250% 100%;animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{background-position:130% 0}100%{background-position:-130% 0}}
+#side .brand img{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}#side .brand:hover img{transform:rotate(-10deg) scale(1.12)}
+#side .brand img{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{translate:0 -3px}}
+#side .grp{font-size:11px;letter-spacing:.06em;color:var(--mute);margin:10px 10px 2px;white-space:nowrap;transition:opacity .2s}
+#side a{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--ink);text-decoration:none;
+  font-size:14.5px;white-space:nowrap;transition:background .18s,color .18s,transform .18s}
+#side a .i{width:21px;height:21px;flex:none;color:var(--mute);transition:color .18s,transform .25s}
+#side a:hover:not(.on){background:color-mix(in srgb,var(--acc) 10%,transparent);transform:translateX(4px)}#side a:hover .i{color:var(--acc);transform:scale(1.15) rotate(-6deg)}
+#side a.on{color:#fff}#side a.on .i{color:#fff;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+#side a:active{transform:scale(.97)}
+#side a .bd{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;
+  display:none;align-items:center;justify-content:center}#side a .bd.show{display:inline-flex}
+#side .foot{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+#side .st{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg);font-size:13px;white-space:nowrap;overflow:hidden}
+#side .st .dot{flex:none}
+#sideTog{width:100%;justify-content:flex-start;gap:12px;padding:10px 12px;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:12px;white-space:nowrap}
+#sideTog:hover{color:var(--acc);border-color:var(--acc)}#sideTog .i{flex:none;transition:transform .28s}
+body.side-mini #sideTog .i{transform:rotate(180deg)}
+body.side-mini #side .lbl,body.side-mini #side .grp,body.side-mini #side .brand b,body.side-mini #side .st span:last-child{opacity:0;pointer-events:none}
+body.side-mini #side a,body.side-mini #sideTog,body.side-mini #side .st{justify-content:center;padding-left:0;padding-right:0}
+body.side-mini #side a .bd{position:absolute;top:4px;right:6px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+body.side-mini #side .grp{height:0;margin:4px 0}
+#side .lbl{transition:opacity .2s}
+
+main>[data-page][hidden]{display:none!important}
+@media(min-width:901px){body.side-mini #side .lbl,body.side-mini #side .brand b,body.side-mini #side .st span:last-child{display:none}body.side-mini #side .brand{justify-content:center}}
+#sideBtn{display:none}
+@media(min-width:901px){header h1 .logo{display:none}header h1{min-width:0}header h1 small{font-size:13px}}
+#sideScrim{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);z-index:39;opacity:0;pointer-events:none;transition:opacity .25s}
+.pagehd{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:2px 0 -4px}
+.pagehd .i{width:30px;height:30px;padding:6px;border-radius:10px;background:var(--acc2);color:var(--acc);flex:none}
+.pagehd h2{margin:0;font-size:22px}.pagehd p{margin:0;color:var(--mute);font-size:13px}
+main>[data-page].pg-in{animation:pgIn .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.pagehd.pg-in .i{animation:pop .6s .1s cubic-bezier(.34,1.56,.64,1) both}
+#sideBtn .i{transition:transform .3s}body.side-open #sideBtn .i{transform:rotate(90deg)}
+@keyframes navIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@media(max-width:900px){
+  body,body.side-mini{padding-left:0;--sw:270px}
+  #side{transform:translateX(-102%)}body.side-open #side{transform:none}
+  body.side-open #sideScrim{opacity:1;pointer-events:auto}
+  body.side-open #side nav>*{animation:navIn .45s cubic-bezier(.22,1,.36,1) both}
+  body.side-open #side nav>*:nth-child(2){animation-delay:.04s}body.side-open #side nav>*:nth-child(3){animation-delay:.08s}
+  body.side-open #side nav>*:nth-child(4){animation-delay:.12s}body.side-open #side nav>*:nth-child(5){animation-delay:.16s}
+  body.side-open #side nav>*:nth-child(6){animation-delay:.2s}body.side-open #side nav>*:nth-child(7){animation-delay:.24s}
+  body.side-open #side nav>*:nth-child(8){animation-delay:.28s}
+  #sideBtn{display:inline-flex}#sideTog{display:none}
+  body.side-mini #side .lbl,body.side-mini #side .grp,body.side-mini #side .brand b,body.side-mini #side .st span:last-child{opacity:1}
+  body.side-mini #side a,body.side-mini #side .st{justify-content:flex-start;padding-left:12px;padding-right:12px}
+  body.side-mini #side .grp{height:auto;margin:10px 10px 2px}
+}
+@media(prefers-reduced-motion:reduce){#side,#side *,body,main>[data-page].pg-in{transition:none!important;animation:none!important}}
 table.sens{margin-top:12px;font-size:13px}.sens .bad{color:var(--bad);font-weight:500}@keyframes sp{to{transform:rotate(360deg)}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:transparent;color:var(--ink);border-radius:0;padding:4px 10px;font-weight:400}.seg button.on{background:var(--acc);color:#fff}
 .chartbox{position:relative;height:300px}
@@ -182,11 +251,32 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
   <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10M12 20v-8"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
   <symbol id="i-line" viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3 0 .7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-6c1.4-1.6 2-3.2 2-4.8C22 6.6 17.5 3 12 3z"/><path d="M7 9.5v3h2M11 9.5v3M13.5 12.5v-3l2.5 3v-3M18.5 9.5h-1.5v3h1.5M17 11h1.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
 </svg>
 <script>const I=(n,c="")=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;</script>
 
+<aside id="side" aria-label="เมนูหลัก">
+  <div class="brand"><img src="/img/nong-spore-icon.png" alt=""><b>Nong Spore AI<small>โรงเรือนเพาะเห็ดอัจฉริยะ</small></b></div>
+  <nav><span class="ind" id="sideInd"></span>
+    <div class="grp">โรงเรือน</div>
+    <a href="#overview" data-go="overview" data-tip="ภาพรวม"><svg class="i"><use href="#i-home"/></svg><span class="lbl">ภาพรวม</span><span class="bd" id="bd-overview"></span></a>
+    <a href="#data" data-go="data" data-tip="ข้อมูลและคำแนะนำ"><svg class="i"><use href="#i-bars"/></svg><span class="lbl">ข้อมูลและคำแนะนำ</span><span class="bd" id="bd-data"></span></a>
+    <a href="#crop" data-go="crop" data-tip="การเพาะและภาพ"><svg class="i"><use href="#i-sprout"/></svg><span class="lbl">การเพาะและภาพ</span><span class="bd" id="bd-crop"></span></a>
+    <div class="grp">ตั้งค่า</div>
+    <a href="#line" data-go="line" data-tip="แจ้งเตือน LINE"><svg class="i"><use href="#i-line"/></svg><span class="lbl">แจ้งเตือน LINE</span><span class="bd" id="bd-line"></span></a>
+    <a href="#users" data-go="users" data-tip="ผู้ใช้งาน"><svg class="i"><use href="#i-users"/></svg><span class="lbl">ผู้ใช้งาน</span><span class="bd" id="bd-users"></span></a>
+  </nav>
+  <div class="foot">
+    <div class="st" title="สถานะบอร์ด"><span class="dot" id="sideDot"></span><span id="sideConn">-</span></div>
+    <button id="sideTog" type="button" aria-label="ย่อ/ขยายเมนู"><svg class="i"><use href="#i-chev"/></svg><span class="lbl">ย่อเมนู</span></button>
+  </div>
+</aside>
+<div id="sideScrim"></div>
 <header>
+  <button class="ghost" id="sideBtn" aria-label="เปิดเมนู"><svg class="i"><use href="#i-menu"/></svg></button>
   <h1><img class="logo" src="/img/nong-spore-logo.png?v=clear" width="2172" height="724" alt="Nong Spore AI" draggable="false"><small>ระบบติดตามโรงเรือนเพาะเห็ด · ESP32 + DHT11 ×2</small></h1>
   <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connTxt">กำลังโหลด...</span></span>
   <span class="seg" id="demoSeg" title="สลับแหล่งข้อมูล"><button data-d="1" class="on">จำลอง</button><button data-d="0">จริง</button></span>
@@ -196,24 +286,25 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
 </header>
 
 <main>
-  <div class="kpis">
-  <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-temp"/></svg>อุณหภูมิเฉลี่ย</div><div class="val" id="kT">--<small>°C</small></div><div class="sub" id="kTs">-</div><div class="bar"><i id="bT"></i></div></section>
-  <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-drop"/></svg>ความชื้นเฉลี่ย</div><div class="val" id="kH">--<small>%</small></div><div class="sub" id="kHs">-</div><div class="bar"><i id="bH"></i></div></section>
-  <section class="card kpi"><svg class="i fan" id="fanIco"><use href="#i-fan"/></svg>
+  <div class="pagehd" data-page="overview"><svg class="i"><use href="#i-home"/></svg><div><h2>ภาพรวม</h2><p>สถานะโรงเรือน กราฟ และการควบคุมแบบเรียลไทม์</p></div></div>
+  <div data-page="overview" class="kpis">
+  <section data-page="overview" class="card kpi"><div class="lbl"><svg class="i"><use href="#i-temp"/></svg>อุณหภูมิเฉลี่ย</div><div class="val" id="kT">--<small>°C</small></div><div class="sub" id="kTs">-</div><div class="bar"><i id="bT"></i></div></section>
+  <section data-page="overview" class="card kpi"><div class="lbl"><svg class="i"><use href="#i-drop"/></svg>ความชื้นเฉลี่ย</div><div class="val" id="kH">--<small>%</small></div><div class="sub" id="kHs">-</div><div class="bar"><i id="bH"></i></div></section>
+  <section data-page="overview" class="card kpi"><svg class="i fan" id="fanIco"><use href="#i-fan"/></svg>
     <div class="lbl"><svg class="i"><use href="#i-fan"/></svg>พัดลมระบายอากาศ</div><div class="val" id="kF">--</div><div class="sub" id="kFs">-</div></section>
-  <section class="card kpi"><svg class="i mistico" id="mistIco"><use href="#i-mist"/></svg>
+  <section data-page="overview" class="card kpi"><svg class="i mistico" id="mistIco"><use href="#i-mist"/></svg>
     <div class="lbl"><svg class="i"><use href="#i-mist"/></svg>เครื่องพ่นหมอก</div><div class="val" id="kM">--</div><div class="sub" id="kMs">-</div></section>
-  <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-gauge"/></svg>คะแนนสภาพแวดล้อม</div><div class="val" id="kS">--<small>/100</small></div><div class="sub" id="kSs">-</div><div class="bar"><i id="bS"></i></div></section>
+  <section data-page="overview" class="card kpi"><div class="lbl"><svg class="i"><use href="#i-gauge"/></svg>คะแนนสภาพแวดล้อม</div><div class="val" id="kS">--<small>/100</small></div><div class="sub" id="kSs">-</div><div class="bar"><i id="bS"></i></div></section>
   </div>
 
-  <section class="card c8">
+  <section data-page="overview" class="card c8">
     <h3><span><svg class="i"><use href="#i-chart"/></svg>กราฟอุณหภูมิและความชื้น</span>
       <span class="seg" id="rangeSeg"><button data-h="1">1 ชม.</button><button data-h="6" class="on">6 ชม.</button><button data-h="24">24 ชม.</button><button data-h="168">7 วัน</button><button data-h="720">30 วัน</button></span></h3>
     <div class="chartbox"><canvas id="chart"></canvas></div>
     <p class="muted">เส้นประสีส้มคือเกณฑ์เปิดพัดลม เส้นประสีเทาคือเกณฑ์ปิดพัดลม แถบจางสีเขียวคือช่วงที่พัดลมทำงาน แถบจางสีฟ้า (ครึ่งความสูง) คือช่วงที่เครื่องพ่นหมอกทำงาน</p>
   </section>
 
-  <section class="card c4">
+  <section data-page="overview" class="card c4">
     <h3><span><svg class="i"><use href="#i-slider"/></svg>ควบคุม</span></h3>
     <div class="row"><label>โหมด</label><div class="seg" id="modeSeg"><button data-m="auto">อัตโนมัติ</button><button data-m="manual">สั่งเอง</button></div></div>
     <div class="switch"><button id="fanOn"><svg class="i"><use href="#i-power"/></svg>เปิดพัดลม</button><button class="ghost" id="fanOff"><svg class="i"><use href="#i-power"/></svg>ปิดพัดลม</button></div>
@@ -226,25 +317,27 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
     <p class="muted" id="cfgMsg">คำสั่งจะส่งถึงบอร์ดในรอบส่งข้อมูลถัดไป (ไม่เกิน 10 วินาที)</p>
   </section>
 
-  <section class="card c4"><h3><span><svg class="i"><use href="#i-monitor"/></svg>จอ LCD ที่กล่องควบคุม</span></h3><div class="lcd" id="lcd">
+  <section data-page="overview" class="card c4"><h3><span><svg class="i"><use href="#i-monitor"/></svg>จอ LCD ที่กล่องควบคุม</span></h3><div class="lcd" id="lcd">
                 </div>
     <table class="sens"><thead><tr><th>เซนเซอร์</th><th>อุณหภูมิ (°C)</th><th>ความชื้น (%)</th></tr></thead><tbody id="sensTbl"></tbody></table>
     <p class="muted"><svg class="i"><use href="#i-wifi"/></svg> <span id="devInfo">-</span></p></section>
-  <section class="card c4"><h3><span><svg class="i"><use href="#i-bell"/></svg>การแจ้งเตือน</span></h3><div id="alerts"></div></section>
-  <section class="card c4"><h3><span><svg class="i"><use href="#i-list"/></svg>บันทึกเหตุการณ์</span><button class="ghost sm" id="clrLog"><svg class="i"><use href="#i-trash"/></svg>ล้าง</button></h3><ul class="list" id="log"></ul></section>
+  <section data-page="overview" class="card c4"><h3><span><svg class="i"><use href="#i-bell"/></svg>การแจ้งเตือน</span></h3><div id="alerts"></div></section>
+  <section data-page="overview" class="card c4"><h3><span><svg class="i"><use href="#i-list"/></svg>บันทึกเหตุการณ์</span><button class="ghost sm" id="clrLog"><svg class="i"><use href="#i-trash"/></svg>ล้าง</button></h3><ul class="list" id="log"></ul></section>
 
-  <section class="card c6"><h3><span><svg class="i"><use href="#i-bars"/></svg>สรุปข้อมูล</span><span class="muted" id="sumRange"></span></h3>
+  <div class="pagehd" data-page="data"><svg class="i"><use href="#i-bars"/></svg><div><h2>ข้อมูลและคำแนะนำ</h2><p>สรุปสถิติ คำแนะนำตามชนิดเห็ด และตารางข้อมูลย้อนหลัง</p></div></div>
+  <section data-page="data" class="card c6"><h3><span><svg class="i"><use href="#i-bars"/></svg>สรุปข้อมูล</span><span class="muted" id="sumRange"></span></h3>
     <table><thead><tr><th></th><th>ต่ำสุด</th><th>เฉลี่ย</th><th>สูงสุด</th></tr></thead><tbody id="sumBody"></tbody></table>
     <p class="muted" id="sumExtra"></p></section>
-  <section class="card c6"><h3><span><svg class="i"><use href="#i-bulb"/></svg>คำแนะนำ</span>
+  <section data-page="data" class="card c6"><h3><span><svg class="i"><use href="#i-bulb"/></svg>คำแนะนำ</span>
       <select id="species"><option value="oyster">เห็ดนางฟ้า / นางรม</option><option value="straw">เห็ดฟาง</option><option value="ear">เห็ดหูหนู</option><option value="lingzhi">เห็ดหลินจือ</option></select></h3>
     <p class="muted" id="target"></p><ul class="list" id="tips"></ul></section>
 
-  <section class="card"><h3><span><svg class="i"><use href="#i-table"/></svg>ตารางข้อมูล</span>
+  <section data-page="data" class="card"><h3><span><svg class="i"><use href="#i-table"/></svg>ตารางข้อมูล</span>
       <a id="csv" href="/api/export.csv?hours=24" download><button class="ghost sm" tabindex="-1"><svg class="i"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button></a></h3>
     <div style="overflow:auto;max-height:320px"><table><thead><tr><th>เวลา</th><th>อุณหภูมิ (°C)</th><th>ความชื้น (%)</th><th>พัดลมทำงาน</th><th>พ่นหมอกทำงาน</th></tr></thead><tbody id="tbl"></tbody></table></div></section>
 
-  <section class="card c4" id="cropCard"><h3><span><svg class="i"><use href="#i-sprout"/></svg>รอบการเพาะ &amp; เก็บเกี่ยว</span></h3>
+  <div class="pagehd" data-page="crop"><svg class="i"><use href="#i-sprout"/></svg><div><h2>การเพาะและภาพ</h2><p>รอบการเพาะ คาดการณ์เก็บเกี่ยว ภาพโรงเรือน และวิเคราะห์ด้วย AI</p></div></div>
+  <section data-page="crop" class="card c4" id="cropCard"><h3><span><svg class="i"><use href="#i-sprout"/></svg>รอบการเพาะ &amp; เก็บเกี่ยว</span></h3>
     <div class="muted">คาดว่าเก็บเกี่ยวได้</div>
     <div class="hv" id="hvNext">--</div>
     <ul class="list" id="hvBasis" style="max-height:170px"></ul>
@@ -257,7 +350,7 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
     <div class="row"><label for="cpKg">เก็บเกี่ยววันนี้ (กก.)</label><input type="number" id="cpKg" step="0.1" min="0" style="width:90px"><button class="ghost sm" id="cpHarv">บันทึกการเก็บ</button></div>
     <p class="muted" id="cpMsg"></p></section>
 
-  <section class="card c8" id="photoCard"><h3><span><svg class="i"><use href="#i-camera"/></svg>ภาพโรงเรือน &amp; วิเคราะห์ด้วย AI</span>
+  <section data-page="crop" class="card c8" id="photoCard"><h3><span><svg class="i"><use href="#i-camera"/></svg>ภาพโรงเรือน &amp; วิเคราะห์ด้วย AI</span>
       <span><button class="ghost sm" id="anaRun"><svg class="i"><use href="#i-bulb"/></svg>วิเคราะห์ตอนนี้</button>
       <button class="ghost sm" id="anaSend"><svg class="i"><use href="#i-send"/></svg>วิเคราะห์และส่งเข้า LINE</button></span></h3>
     <label class="drop" id="phDrop"><input type="file" id="phFile" accept="image/*" capture="environment" multiple hidden>
@@ -268,7 +361,8 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
     <div class="gal" id="phGal"></div>
     <div id="anaBox"></div></section>
 
-  <section class="card" id="lineCard"><h3><span><svg class="i"><use href="#i-line"/></svg>แจ้งเตือนผ่าน LINE OA</span><span class="muted" id="lnState">-</span></h3>
+  <div class="pagehd" data-page="line"><svg class="i"><use href="#i-line"/></svg><div><h2>แจ้งเตือน LINE</h2><p>เลือกเองทุกอย่างว่าอยากให้แจ้งอะไรผ่าน LINE OA</p></div></div>
+  <section data-page="line" class="card" id="lineCard"><h3><span><svg class="i"><use href="#i-line"/></svg>แจ้งเตือนผ่าน LINE OA</span><span class="muted" id="lnState">-</span></h3>
     <details id="lnSetup"><summary style="cursor:pointer;font-weight:600">ตั้งค่าการเชื่อมต่อ LINE OA</summary>
       <ol class="muted" style="font-size:13px;line-height:1.7">
         <li>สร้าง LINE Official Account ที่ <b>manager.line.biz</b> แล้วเปิด Messaging API (ฟรี)</li>
@@ -301,9 +395,10 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
     <details><summary style="cursor:pointer" class="muted">ประวัติการส่ง LINE ล่าสุด</summary><div class="lg" id="lnLog"></div></details>
   </section>
 
-  <section class="card c8"><h3><span><svg class="i"><use href="#i-users"/></svg>ผู้ใช้งาน</span><span class="muted">ผู้ใช้ทุกคนมีสิทธิ์ผู้ดูแลระบบ</span></h3>
+  <div class="pagehd" data-page="users"><svg class="i"><use href="#i-users"/></svg><div><h2>ผู้ใช้งาน</h2><p>จัดการบัญชีผู้ดูแลระบบ</p></div></div>
+  <section data-page="users" class="card c8"><h3><span><svg class="i"><use href="#i-users"/></svg>ผู้ใช้งาน</span><span class="muted">ผู้ใช้ทุกคนมีสิทธิ์ผู้ดูแลระบบ</span></h3>
     <div style="overflow:auto"><table><thead><tr><th>ชื่อผู้ใช้</th><th>สร้างเมื่อ</th><th>เข้าระบบล่าสุด</th><th></th></tr></thead><tbody id="userTbl"></tbody></table></div></section>
-  <section class="card c4"><h3><span><svg class="i"><use href="#i-plus"/></svg>เพิ่มผู้ใช้</span></h3>
+  <section data-page="users" class="card c4"><h3><span><svg class="i"><use href="#i-plus"/></svg>เพิ่มผู้ใช้</span></h3>
     <form id="addUser" autocomplete="off">
       <div class="row"><label for="nuName">ชื่อผู้ใช้</label><input id="nuName" required pattern="[A-Za-z0-9_.\-]{3,32}" style="flex:1;min-width:0"></div>
       <div class="row"><label for="nuPass">รหัสผ่าน</label><input id="nuPass" type="password" autocomplete="new-password" required minlength="8" style="flex:1;min-width:0"></div>
@@ -748,6 +843,29 @@ api("/api/me").then(m=>$("meName").textContent=m.username).catch(()=>{});
 if(demo)setDemo(true);else{loadStatus().then(loadHistory);loadEvents()}
 loadUsers();
 setInterval(loadStatus,5000);setInterval(loadHistory,60000);setInterval(loadEvents,15000);
+// ================= แถบเมนูด้านซ้าย + แยกหน้า =================
+const PAGES=["overview","data","crop","line","users"],mq=matchMedia("(max-width:900px)");
+function showPage(pg,push){if(!PAGES.includes(pg))pg="overview";
+  let k=0;document.querySelectorAll("main>[data-page]").forEach(el=>{const on=el.dataset.page===pg;el.hidden=!on;el.classList.remove("pg-in");
+    if(on){void el.offsetWidth;el.style.animationDelay=Math.min(k++,8)*55+"ms";el.classList.add("pg-in")}});
+  document.querySelectorAll("#side a[data-go]").forEach(a=>{a.classList.toggle("on",a.dataset.go===pg);a.setAttribute("aria-current",a.dataset.go===pg?"page":"false")});
+  moveInd();if(push&&location.hash!=="#"+pg)history.pushState(null,"","#"+pg);
+  document.title=(document.querySelector(`#side a[data-go="${pg}"] .lbl`)?.textContent||"")+" · Nong Spore AI";
+  window.scrollTo({top:0,behavior:"instant"});setTimeout(()=>dispatchEvent(new Event("resize")),30);
+  if(pg==="crop"){loadCrop();loadPhotos()}if(pg==="line")loadLine();if(pg==="users")loadUsers()}
+function tips(){const m=document.body.classList.contains("side-mini")&&!mq.matches;document.querySelectorAll("#side a[data-go]").forEach(a=>a.title=m?a.dataset.tip:"")}
+function moveInd(){tips();const a=document.querySelector("#side a.on"),i=$("sideInd");if(!a){i.style.opacity=0;return}
+  i.style.top=a.offsetTop+"px";i.style.height=a.offsetHeight+"px";i.style.opacity=1}
+addEventListener("resize",moveInd);
+$("side").addEventListener("click",e=>{const a=e.target.closest("a[data-go]");if(!a)return;e.preventDefault();showPage(a.dataset.go,true);if(mq.matches)document.body.classList.remove("side-open")});
+addEventListener("popstate",()=>showPage(location.hash.slice(1)));
+$("sideTog").onclick=()=>{const m=document.body.classList.toggle("side-mini");store.set("ns_side",m?"mini":"full");setTimeout(moveInd,300);$("sideTog").querySelector(".lbl").textContent=m?"ขยายเมนู":"ย่อเมนู";setTimeout(()=>dispatchEvent(new Event("resize")),300)};
+$("sideBtn").onclick=()=>document.body.classList.toggle("side-open");$("sideScrim").onclick=()=>document.body.classList.remove("side-open");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("side-open")});
+if(store.get("ns_side","full")==="mini"){document.body.classList.add("side-mini");$("sideTog").querySelector(".lbl").textContent="ขยายเมนู"}
+new MutationObserver(()=>{$("sideConn").textContent=$("connTxt").textContent;$("sideDot").className=$("connDot").className}).observe($("connPill"),{subtree:true,childList:true,characterData:true,attributes:true});
+new MutationObserver(()=>{const n=$("alerts").querySelectorAll(".alert:not(.ok)").length;const b=$("bd-overview");b.textContent=n;b.classList.toggle("show",n>0)}).observe($("alerts"),{childList:true,subtree:true});
+showPage(location.hash.slice(1));
 // ================= การเพาะ / เก็บเกี่ยว =================
 let CROP=null;
 const thDate=s=>new Date(s+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});

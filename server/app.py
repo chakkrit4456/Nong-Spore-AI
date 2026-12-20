@@ -219,7 +219,7 @@ def require_login():
 
 @app.get("/login")
 def login_page():
-    return send_from_directory(os.path.join(BASE, "static"), "login.html")
+    return send_from_directory(os.path.join(BASE, "static"), "login.html", max_age=0)
 
 
 @app.post("/api/login")
@@ -609,7 +609,7 @@ app.register_blueprint(farm.bp)
 
 @app.get("/")
 def index():
-    return send_from_directory(os.path.join(BASE, "static"), "index.html")
+    return send_from_directory(os.path.join(BASE, "static"), "index.html", max_age=0)
 
 
 @app.get("/<path:p>")
