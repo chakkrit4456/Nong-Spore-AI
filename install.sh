@@ -19,6 +19,8 @@
 #     DEVICE_TOKEN=...          token ของบอร์ด ต้องตรงกับ DEVICE_TOKEN ใน spore.ino
 #                               (ไม่ใส่ = สุ่มให้ แล้วนำไปใส่ในเฟิร์มแวร์)
 #     ADMIN_USER=admin          ชื่อผู้ดูแลคนแรก (สร้างเฉพาะตอนยังไม่มีผู้ใช้)
+#     ADMIN_PASSWORD=...        ตั้ง/เปลี่ยนรหัสผ่านของ ADMIN_USER เป็นค่านี้ (อย่างน้อย 8 ตัว)
+#  เปลี่ยนรหัสผ่าน admin ภายหลัง: nong-spore-change-password
 #     OPENROUTER_API_KEY=...    เปิดใช้ผู้ช่วย AI "น้องสปอร์" (ไม่ใส่ก็ได้)
 #  รันซ้ำได้ (ใช้อัปเดตเวอร์ชันด้วย): รหัสผ่าน token และใบรับรองเดิมจะถูกเก็บไว้
 # =============================================================
@@ -40,6 +42,8 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ค่าที่ผู้ใช้ส่งมาทางคำสั่ง มีผลเหนือค่าเดิมใน $ENV_FILE
 ARG_DEVICE_TOKEN=${DEVICE_TOKEN:-}
+ARG_ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+[[ -z "$ARG_ADMIN_PASSWORD" || ${#ARG_ADMIN_PASSWORD} -ge 8 ]] || { echo "ADMIN_PASSWORD ต้องยาวอย่างน้อย 8 ตัว" >&2; exit 1; }
 ARG_OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
 ARG_OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
 
@@ -132,8 +136,13 @@ c_ok "คัดลอกไฟล์แล้ว"
 c_step "สร้าง/อัปเดตตารางในฐานข้อมูล"
 ( set -a; . "$ENV_FILE"; set +a; cd "$APP_DIR" && python3 app.py --init-db )
 install -m 755 "$SRC/reset-admin-password.sh" /usr/local/sbin/nong-spore-reset-password
+install -m 755 "$SRC/change-admin-password.sh" /usr/local/sbin/nong-spore-change-password
 USERS=$( set -a; . "$ENV_FILE"; set +a; cd "$APP_DIR" && python3 app.py --count-users )
-if [[ "$USERS" == "0" ]]; then
+if [[ -n "$ARG_ADMIN_PASSWORD" ]]; then
+  ( set -a; . "$ENV_FILE"; set +a; cd "$APP_DIR" && NSA_USER="$ADMIN_USER" NSA_PASS="$ARG_ADMIN_PASSWORD" python3 app.py --set-password >/dev/null )
+  NEW_ADMIN_PASS="(ตั้งจาก ADMIN_PASSWORD เมื่อ $(date '+%F %T'))"
+  c_ok "ตั้งรหัสผ่านของ $ADMIN_USER ตาม ADMIN_PASSWORD แล้ว"
+elif [[ "$USERS" == "0" ]]; then
   NEW_ADMIN_PASS=$(rand 16)
   ( set -a; . "$ENV_FILE"; set +a; cd "$APP_DIR" && NSA_USER="$ADMIN_USER" NSA_PASS="$NEW_ADMIN_PASS" python3 app.py --set-password >/dev/null )
   c_ok "สร้างผู้ดูแลระบบ $ADMIN_USER แล้ว"
@@ -332,7 +341,8 @@ if [[ "$DOMAIN" == "_" || -z "$LE_EMAIL" ]]; then
   echo "  (บอร์ด ESP32 ใช้ setInsecure() จึงเชื่อมต่อได้ตามปกติ)"
 fi
 echo "เพิ่ม/ลบผู้ใช้และเปลี่ยนรหัสผ่าน: ทำได้ในหน้าเว็บ ส่วน 'ผู้ใช้งาน'"
-echo "ลืมรหัสผ่าน admin: nong-spore-reset-password [ชื่อผู้ใช้]"
+echo "เปลี่ยนรหัสผ่าน admin: nong-spore-change-password        (พิมพ์รหัสใหม่เอง)"
+echo "ลืมรหัสผ่าน admin   : nong-spore-reset-password [ชื่อผู้ใช้] (สุ่มรหัสใหม่)"
 echo "อัปเดตเวอร์ชัน: git pull แล้ว bash install.sh อีกครั้ง"
 echo "ดู log: journalctl -u $APP -f"
 echo "พอร์ตที่ใช้:"
