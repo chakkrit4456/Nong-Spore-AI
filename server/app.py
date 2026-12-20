@@ -2,6 +2,7 @@
 import csv
 import hmac
 import io
+import ipaddress
 import json
 import math
 import urllib.error
@@ -38,6 +39,8 @@ DB = dict(
     cursorclass=pymysql.cursors.DictCursor,
 )
 DEVICE_TOKEN = os.environ.get("DEVICE_TOKEN", "")
+# token ที่ยอมรับเฉพาะบอร์ดที่ต่อตรงในวง LAN (เช่นค่าตัวอย่างใน spore.ino) ไม่รับจากอินเทอร์เน็ต/Cloudflare
+LAN_DEVICE_TOKEN = os.environ.get("LAN_DEVICE_TOKEN", "")
 RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "180"))
 ONLINE_SEC = 30
 # เกณฑ์เครื่องพ่นหมอกตั้งไว้ในเฟิร์มแวร์ spore.ino (mistOnHumidity / mistOffHumidity) เว็บสั่งเปลี่ยนไม่ได้
@@ -390,11 +393,29 @@ def chat():
 
 
 # ---------------- ESP32 ----------------
+def from_lan():
+    """คำขอมาจากเครื่องในวง LAN โดยตรง (ไม่ได้ผ่าน Cloudflare Tunnel)"""
+    if request.headers.get("CF-Connecting-IP"):
+        return False
+    try:
+        return ipaddress.ip_address(request.headers.get("X-Real-IP") or request.remote_addr).is_private
+    except ValueError:
+        return False
+
+
+def device_token_ok(tok):
+    t = tok.encode()
+    if DEVICE_TOKEN and hmac.compare_digest(t, DEVICE_TOKEN.encode()):
+        return True
+    return bool(LAN_DEVICE_TOKEN) and hmac.compare_digest(t, LAN_DEVICE_TOKEN.encode()) and from_lan()
+
+
 @app.post("/api/ingest")
 def ingest():
-    tok = request.headers.get("X-Device-Token", "")
-    if not DEVICE_TOKEN or not hmac.compare_digest(tok, DEVICE_TOKEN):
+    if not device_token_ok(request.headers.get("X-Device-Token", "")):
         abort(401)
+    if request.headers.get("X-Dry-Run") == "1":  # ใช้ตอนติดตั้งเพื่อตรวจเส้นทางและ token โดยไม่บันทึกข้อมูล
+        return jsonify({"ok": True, "dryRun": True})
     d = request.get_json(force=True, silent=True) or {}
     r = parse_reading(d)
     ok, temp, hum, fan, mist = r["ok"], r["temp"], r["hum"], r["fan"], r["mist"]

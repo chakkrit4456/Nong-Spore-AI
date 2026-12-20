@@ -18,6 +18,12 @@
 #     HTTPS_PORT=443            พอร์ต HTTPS (spore.ino ส่งข้อมูลผ่าน HTTPS)
 #     DEVICE_TOKEN=...          token ของบอร์ด ต้องตรงกับ DEVICE_TOKEN ใน spore.ino
 #                               (ไม่ใส่ = สุ่มให้ แล้วนำไปใส่ในเฟิร์มแวร์)
+#     LAN_DNS=1                 ใช้กับ spore.ino แบบไม่แก้ไฟล์: ติดตั้ง DNS (dnsmasq) ให้ชื่อใน
+#                               LAN_DNS_NAMES (ค่าเริ่มต้น nong-spore.onrender.com) ชี้มาที่เครื่องนี้
+#                               แล้วตั้ง DNS ของเราเตอร์ Wi-Fi ที่บอร์ดใช้ให้เป็น IP ของเครื่องนี้
+#     LAN_DEVICE_TOKEN=...      token ที่รับเฉพาะบอร์ดในวง LAN (ไม่รับจากอินเทอร์เน็ต/Cloudflare)
+#                               ใช้กับค่าตัวอย่างใน spore.ino เช่น YOUR_DEVICE_TOKEN
+#  ติดตั้งแบบคำสั่งเดียวสำหรับ spore.ino ที่ไม่แก้ไฟล์: ดู setup.sh
 #     ADMIN_USER=admin          ชื่อผู้ดูแลคนแรก (สร้างเฉพาะตอนยังไม่มีผู้ใช้)
 #     ADMIN_PASSWORD=...        ตั้ง/เปลี่ยนรหัสผ่านของ ADMIN_USER เป็นค่านี้ (อย่างน้อย 8 ตัว)
 #  เปลี่ยนรหัสผ่าน admin ภายหลัง: nong-spore-change-password
@@ -46,6 +52,9 @@ ARG_ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
 [[ -z "$ARG_ADMIN_PASSWORD" || ${#ARG_ADMIN_PASSWORD} -ge 8 ]] || { echo "ADMIN_PASSWORD ต้องยาวอย่างน้อย 8 ตัว" >&2; exit 1; }
 ARG_OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
 ARG_OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
+ARG_LAN_DNS=${LAN_DNS:-}
+ARG_LAN_DNS_NAMES=${LAN_DNS_NAMES:-}
+ARG_LAN_DEVICE_TOKEN=${LAN_DEVICE_TOKEN:-}
 
 c_ok(){ printf '\033[32m[OK]\033[0m %s\n' "$*"; }
 c_step(){ printf '\n\033[36m==> %s\033[0m\n' "$*"; }
@@ -79,6 +88,14 @@ fi
 [[ -n "$ARG_DEVICE_TOKEN" ]] && DEVICE_TOKEN=$ARG_DEVICE_TOKEN
 [[ -n "$ARG_OPENROUTER_API_KEY" ]] && OPENROUTER_API_KEY=$ARG_OPENROUTER_API_KEY
 [[ -n "$ARG_OPENROUTER_MODEL" ]] && OPENROUTER_MODEL=$ARG_OPENROUTER_MODEL
+[[ -n "$ARG_LAN_DNS" ]] && LAN_DNS=$ARG_LAN_DNS
+[[ -n "$ARG_LAN_DNS_NAMES" ]] && LAN_DNS_NAMES=$ARG_LAN_DNS_NAMES
+[[ -n "$ARG_LAN_DEVICE_TOKEN" ]] && LAN_DEVICE_TOKEN=$ARG_LAN_DEVICE_TOKEN
+LAN_DNS=${LAN_DNS:-0}
+LAN_DNS_NAMES=${LAN_DNS_NAMES:-nong-spore.onrender.com}
+LAN_DEVICE_TOKEN=${LAN_DEVICE_TOKEN:-}
+# token หลักใช้ได้จากทุกที่ ห้ามซ้ำกับ token ที่จำกัดให้ใช้เฉพาะ LAN
+[[ -n "$LAN_DEVICE_TOKEN" && "${DEVICE_TOKEN:-}" == "$LAN_DEVICE_TOKEN" ]] && DEVICE_TOKEN=""
 DB_NAME=${DB_NAME:-nong_spore_ai}
 DB_USER=${DB_USER:-nongspore}
 DB_PASS=${DB_PASS:-$(rand 32)}
@@ -105,6 +122,9 @@ RETENTION_DAYS=$RETENTION_DAYS
 SECRET_KEY=$SECRET_KEY
 OPENROUTER_API_KEY=$OPENROUTER_API_KEY
 OPENROUTER_MODEL=$OPENROUTER_MODEL
+LAN_DEVICE_TOKEN=$LAN_DEVICE_TOKEN
+LAN_DNS=$LAN_DNS
+LAN_DNS_NAMES="$LAN_DNS_NAMES"
 EOF
 chown root:"$SVC_USER" "$ENV_FILE"; chmod 640 "$ENV_FILE"
 umask 022
@@ -197,6 +217,7 @@ else
 fi
 
 # ---------- 7. nginx ----------
+LAN_NAMES_NGINX=$([[ "$LAN_DNS" == "1" ]] && echo "$LAN_DNS_NAMES" || true)
 c_step "ตั้งค่า Nginx"
 rm -f /etc/nginx/$APP.htpasswd   # เวอร์ชันเก่าใช้ basic auth ตอนนี้แอปจัดการการเข้าสู่ระบบเอง
 
@@ -224,7 +245,7 @@ map \$http_x_forwarded_proto \$ns_proto {
 server {
     listen $HTTP_PORT;
     listen [::]:$HTTP_PORT;
-    server_name $DOMAIN;
+    server_name $DOMAIN $LAN_NAMES_NGINX;
     client_max_body_size 64k;
 
     location = /api/ingest {$PROXY
@@ -246,7 +267,7 @@ server {
     listen $HTTPS_PORT ssl;
     listen [::]:$HTTPS_PORT ssl;
     http2 on;
-    server_name $DOMAIN;
+    server_name $DOMAIN $LAN_NAMES_NGINX;
     client_max_body_size 64k;
 
     ssl_certificate     $SSL_DIR/cert.pem;
@@ -287,6 +308,38 @@ if [[ "$DOMAIN" != "_" && -n "$LE_EMAIL" ]]; then
   fi
 fi
 
+# ---------- 8.5 DNS ในวง LAN (ให้ spore.ino ส่งมาที่เครื่องนี้โดยไม่ต้องแก้ไฟล์) ----------
+if [[ "$LAN_DNS" == "1" ]]; then
+  c_step "ตั้งค่า DNS ในวง LAN: ${LAN_DNS_NAMES// /, } -> $IP"
+  apt-get install -y -q dnsmasq bind9-dnsutils
+  UPSTREAM=$(awk '/^nameserver/{print $2}' /etc/resolv.conf | grep -v -e '^127\.' -e '^::1$' -e "^$IP\$" || true)
+  [[ -n "$UPSTREAM" ]] || UPSTREAM="1.1.1.1 8.8.8.8"
+  {
+    echo "# สร้างโดย Nong Spore AI install.sh"
+    echo "listen-address=$IP"
+    echo "bind-interfaces"
+    echo "no-resolv"
+    echo "domain-needed"
+    echo "bogus-priv"
+    echo "cache-size=1000"
+    for u in $UPSTREAM; do echo "server=$u"; done
+    for n in $LAN_DNS_NAMES; do echo "address=/$n/$IP"; done
+  } >/etc/dnsmasq.d/$APP.conf
+  # ไม่ให้ dnsmasq ไปแก้ resolv.conf ของเครื่องนี้
+  grep -q '^DNSMASQ_EXCEPT=' /etc/default/dnsmasq 2>/dev/null || echo 'DNSMASQ_EXCEPT="lo"' >>/etc/default/dnsmasq
+  systemctl enable dnsmasq >/dev/null
+  systemctl restart dnsmasq || die "เปิด dnsmasq ไม่สำเร็จ (พอร์ต 53 ถูกใช้อยู่?) ดู: journalctl -u dnsmasq -n 30"
+  for n in $LAN_DNS_NAMES; do
+    GOT=$(dig +short +time=2 +tries=1 @"$IP" "$n" A | tail -n1)
+    [[ "$GOT" == "$IP" ]] && c_ok "$n -> $IP" || c_warn "ทดสอบ DNS $n ได้ '$GOT' (คาดว่า $IP)"
+  done
+  GOT=$(dig +short +time=3 +tries=1 @"$IP" github.com A | tail -n1)
+  [[ -n "$GOT" ]] && c_ok "ชื่อเว็บอื่นยังค้นหาได้ปกติ (github.com -> $GOT)" || c_warn "DNS ส่งต่อไปยัง $UPSTREAM ไม่สำเร็จ"
+else
+  rm -f /etc/dnsmasq.d/$APP.conf
+  systemctl is-active --quiet dnsmasq && systemctl restart dnsmasq || true
+fi
+
 # ---------- 9. สำรองฐานข้อมูลรายวัน ----------
 c_step "ตั้งค่าสำรองฐานข้อมูลทุกวัน (เก็บ 14 วัน)"
 mkdir -p /var/backups/$APP; chmod 700 /var/backups/$APP
@@ -310,6 +363,13 @@ CODE=$(curl -sk -o /dev/null -w '%{http_code}' -X POST "https://127.0.0.1:$HTTPS
 [[ "$CODE" == "401" ]] && c_ok "/api/ingest พร้อมรับข้อมูลจากบอร์ด (token ผิดถูกปฏิเสธ)" \
   || c_warn "/api/ingest ตอบ $CODE (คาดว่า 401)"
 
+if [[ -n "$LAN_DEVICE_TOKEN" ]]; then
+  FIRST_NAME=${LAN_DNS_NAMES%% *}
+  CODE=$(curl -sk -o /dev/null -w '%{http_code}' --resolve "$FIRST_NAME:$HTTPS_PORT:$IP" -X POST "https://$FIRST_NAME:$HTTPS_PORT/api/ingest" \
+    -H 'Content-Type: application/json' -H "X-Device-Token: $LAN_DEVICE_TOKEN" -H 'X-Dry-Run: 1' -d '{}')
+  [[ "$CODE" == "200" ]] && c_ok "จำลองบอร์ด spore.ino ส่งข้อมูลถึง https://$FIRST_NAME/api/ingest สำเร็จ" \
+    || c_warn "จำลองบอร์ดส่งข้อมูลได้รหัส $CODE (คาดว่า 200)"
+fi
 HOST=$([[ "$DOMAIN" != "_" ]] && echo "$DOMAIN" || echo "$IP")
 HTTPS_URL="https://${HOST}$([[ "$HTTPS_PORT" == "443" ]] || echo ":$HTTPS_PORT")"
 {
@@ -321,6 +381,12 @@ HTTPS_URL="https://${HOST}$([[ "$HTTPS_PORT" == "443" ]] || echo ":$HTTPS_PORT")
   fi
   echo "SERVER_URL (spore.ino)  : $HTTPS_URL/api/ingest"
   echo "DEVICE_TOKEN (spore.ino): $DEVICE_TOKEN"
+  if [[ -n "$LAN_DEVICE_TOKEN" ]]; then
+    echo "token สำหรับบอร์ดใน LAN : $LAN_DEVICE_TOKEN (รับเฉพาะบอร์ดในวง LAN)"
+  fi
+  if [[ "$LAN_DNS" == "1" ]]; then
+    echo "DNS ของเราเตอร์ Wi-Fi  : $IP  (บอร์ดส่งไป ${LAN_DNS_NAMES} จะมาถึงเครื่องนี้)"
+  fi
 } > "$CRED_FILE.new"
 if [[ -z "$NEW_ADMIN_PASS" && -f "$CRED_FILE" ]]; then
   grep -E 'ผู้ใช้หน้าเว็บ|รหัสผ่านหน้าเว็บ' "$CRED_FILE" >> "$CRED_FILE.new" || true
