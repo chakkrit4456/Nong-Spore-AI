@@ -1,17 +1,24 @@
 #!/usr/bin/env bash
 # =============================================================
 #  Nong Spore AI - ติดตั้งบน Debian 13 (trixie) แบบ standard
-#  ติดตั้ง: MariaDB + Flask/Gunicorn + Nginx (มีรหัสผ่านป้องกันหน้าเว็บ)
+#  ติดตั้ง: MariaDB + Flask/Gunicorn + Nginx (HTTP + HTTPS)
+#  ใช้ได้กับเฟิร์มแวร์ spore.ino (DHT11 x2 + พัดลม + เครื่องพ่นหมอก)
 #
-#  วิธีใช้ (ล็อกอินเป็น root บนเซิร์ฟเวอร์ ในโฟลเดอร์โปรเจค):
+#  วิธีใช้ (ล็อกอินเป็น root บนเซิร์ฟเวอร์ ไม่ต้องใช้ sudo):
+#     git clone https://github.com/chakkrit4456/Nong-Spore-AI.git
+#     cd Nong-Spore-AI
 #     bash install.sh
-#  พอร์ตที่ใช้: เว็บ 80/tcp (Nginx, เปลี่ยนได้ด้วย HTTP_PORT)
-#              แอป 8000 (Gunicorn, ฟังเฉพาะ 127.0.0.1)  MariaDB 3306 (เฉพาะ localhost)
-#  ตัวเลือก (environment):
-#     DOMAIN=example.com   ชื่อโดเมน (ค่าเริ่มต้น _ = รับทุกชื่อ/IP)
-#     HTTP_PORT=80         พอร์ตของเว็บ
-#     ADMIN_USER=admin     ชื่อผู้ดูแลคนแรก (สร้างเฉพาะตอนยังไม่มีผู้ใช้)
-#  รันซ้ำได้: รหัสผ่านและ token เดิมจะถูกเก็บไว้ ไม่สร้างใหม่
+#
+#  ตัวเลือก (ใส่หน้าคำสั่ง เช่น  DEVICE_TOKEN=YOUR_DEVICE_TOKEN bash install.sh):
+#     DOMAIN=example.com        ชื่อโดเมน (ค่าเริ่มต้น _ = รับทุกชื่อ/IP)
+#     LE_EMAIL=me@example.com   ใส่คู่กับ DOMAIN เพื่อขอใบรับรอง Let's Encrypt จริง
+#     HTTP_PORT=80              พอร์ต HTTP
+#     HTTPS_PORT=443            พอร์ต HTTPS (spore.ino ส่งข้อมูลผ่าน HTTPS)
+#     DEVICE_TOKEN=...          token ของบอร์ด ต้องตรงกับ DEVICE_TOKEN ใน spore.ino
+#                               (ไม่ใส่ = สุ่มให้ แล้วนำไปใส่ในเฟิร์มแวร์)
+#     ADMIN_USER=admin          ชื่อผู้ดูแลคนแรก (สร้างเฉพาะตอนยังไม่มีผู้ใช้)
+#     OPENROUTER_API_KEY=...    เปิดใช้ผู้ช่วย AI "น้องสปอร์" (ไม่ใส่ก็ได้)
+#  รันซ้ำได้ (ใช้อัปเดตเวอร์ชันด้วย): รหัสผ่าน token และใบรับรองเดิมจะถูกเก็บไว้
 # =============================================================
 set -euo pipefail
 
@@ -19,30 +26,40 @@ APP=nong-spore-ai
 APP_DIR=/opt/$APP
 ENV_FILE=/etc/$APP.env
 CRED_FILE=/root/$APP-credentials.txt
+SSL_DIR=/etc/ssl/$APP
 SVC_USER=nongspore
 DOMAIN=${DOMAIN:-_}
+LE_EMAIL=${LE_EMAIL:-}
 HTTP_PORT=${HTTP_PORT:-80}
+HTTPS_PORT=${HTTPS_PORT:-443}
 ADMIN_USER=${ADMIN_USER:-admin}
 CHARTJS_URL="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# ค่าที่ผู้ใช้ส่งมาทางคำสั่ง มีผลเหนือค่าเดิมใน $ENV_FILE
+ARG_DEVICE_TOKEN=${DEVICE_TOKEN:-}
+ARG_OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+ARG_OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
+
 c_ok(){ printf '\033[32m[OK]\033[0m %s\n' "$*"; }
 c_step(){ printf '\n\033[36m==> %s\033[0m\n' "$*"; }
+c_warn(){ printf '\033[33m[!]\033[0m %s\n' "$*"; }
 die(){ printf '\033[31m[ERROR]\033[0m %s\n' "$*" >&2; exit 1; }
 
-[[ $EUID -eq 0 ]] || die "กรุณาล็อกอินเป็น root แล้วรันใหม่"
+[[ $EUID -eq 0 ]] || die "กรุณาล็อกอินเป็น root แล้วรันใหม่ (เช่น su - แล้ว bash install.sh)"
 [[ -f "$SRC/server/app.py" ]] || die "ไม่พบ server/app.py ให้รันสคริปต์จากโฟลเดอร์โปรเจค"
 . /etc/os-release
-[[ "${ID:-}" == "debian" ]] || echo "คำเตือน: สคริปต์นี้ทดสอบกับ Debian เท่านั้น (พบ ${PRETTY_NAME:-unknown})"
+[[ "${ID:-}" == "debian" ]] || c_warn "สคริปต์นี้ทดสอบกับ Debian เท่านั้น (พบ ${PRETTY_NAME:-unknown})"
+[[ "${VERSION_ID:-}" == "13" ]] || c_warn "ออกแบบสำหรับ Debian 13 (พบ ${PRETTY_NAME:-unknown}) จะลองติดตั้งต่อ"
 
-rand(){ tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1"; }
+rand(){ tr -dc 'A-Za-z0-9' </dev/urandom | head -c "$1" || true; }
 
 # ---------- 1. แพ็กเกจ ----------
 c_step "ติดตั้งแพ็กเกจ"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q mariadb-server python3 python3-flask python3-pymysql gunicorn \
-  nginx curl ca-certificates
+apt-get install -y -q mariadb-server python3 python3-flask python3-pymysql python3-cryptography \
+  gunicorn nginx openssl curl ca-certificates
 systemctl enable --now mariadb
 c_ok "ติดตั้งแพ็กเกจแล้ว"
 
@@ -53,13 +70,20 @@ if [[ -f "$ENV_FILE" ]]; then
   . "$ENV_FILE"
   c_ok "ใช้ค่าเดิมจาก $ENV_FILE"
 fi
+[[ -n "$ARG_DEVICE_TOKEN" ]] && DEVICE_TOKEN=$ARG_DEVICE_TOKEN
+[[ -n "$ARG_OPENROUTER_API_KEY" ]] && OPENROUTER_API_KEY=$ARG_OPENROUTER_API_KEY
+[[ -n "$ARG_OPENROUTER_MODEL" ]] && OPENROUTER_MODEL=$ARG_OPENROUTER_MODEL
 DB_NAME=${DB_NAME:-nong_spore_ai}
 DB_USER=${DB_USER:-nongspore}
 DB_PASS=${DB_PASS:-$(rand 32)}
 DEVICE_TOKEN=${DEVICE_TOKEN:-$(rand 40)}
 RETENTION_DAYS=${RETENTION_DAYS:-180}
 SECRET_KEY=${SECRET_KEY:-$(rand 64)}
+OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+OPENROUTER_MODEL=${OPENROUTER_MODEL:-anthropic/claude-haiku-5.5}
 NEW_ADMIN_PASS=""
+[[ "$DEVICE_TOKEN" == "YOUR_DEVICE_TOKEN" ]] && \
+  c_warn "DEVICE_TOKEN เป็นค่าตัวอย่างของ spore.ino ใครก็เดาได้ ควรเปลี่ยนเป็นค่าสุ่มทั้งในเฟิร์มแวร์และเซิร์ฟเวอร์"
 
 id -u "$SVC_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin "$SVC_USER"
 
@@ -69,9 +93,12 @@ DB_HOST=localhost
 DB_NAME=$DB_NAME
 DB_USER=$DB_USER
 DB_PASS=$DB_PASS
+DB_TZ=+07:00
 DEVICE_TOKEN=$DEVICE_TOKEN
 RETENTION_DAYS=$RETENTION_DAYS
 SECRET_KEY=$SECRET_KEY
+OPENROUTER_API_KEY=$OPENROUTER_API_KEY
+OPENROUTER_MODEL=$OPENROUTER_MODEL
 EOF
 chown root:"$SVC_USER" "$ENV_FILE"; chmod 640 "$ENV_FILE"
 umask 022
@@ -89,24 +116,18 @@ c_ok "ฐานข้อมูล $DB_NAME พร้อม"
 
 # ---------- 4. ไฟล์แอป ----------
 c_step "คัดลอกไฟล์แอปไปที่ $APP_DIR"
-mkdir -p "$APP_DIR/static/vendor" "$APP_DIR/static/img"
+mkdir -p "$APP_DIR/static/vendor"
+rm -rf "$APP_DIR/static/img"   # แกลเลอรีรูปถูกถอดออกจากหน้าเว็บแล้ว
 cp "$SRC/server/app.py" "$APP_DIR/"
 cp -r "$SRC/server/static/." "$APP_DIR/static/"
-shopt -s nullglob nocaseglob
-imgs=()
-for f in "$SRC"/*.jfif "$SRC"/*.jpg "$SRC"/*.jpeg "$SRC"/*.png "$SRC"/*.webp; do
-  cp "$f" "$APP_DIR/static/img/"; imgs+=("$(basename "$f")")
-done
-shopt -u nullglob nocaseglob
-python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${imgs[@]}" >"$APP_DIR/static/img/list.json"
 if [[ ! -s "$APP_DIR/static/vendor/chart.umd.min.js" ]]; then
   curl -fsSL "$CHARTJS_URL" -o "$APP_DIR/static/vendor/chart.umd.min.js" \
     || die "ดาวน์โหลด Chart.js ไม่สำเร็จ ตรวจอินเทอร์เน็ตของเซิร์ฟเวอร์"
 fi
 chown -R root:root "$APP_DIR"; chmod -R a+rX "$APP_DIR"
-c_ok "คัดลอกไฟล์แล้ว (รูป ${#imgs[@]} ไฟล์)"
+c_ok "คัดลอกไฟล์แล้ว"
 
-c_step "สร้างตารางในฐานข้อมูล"
+c_step "สร้าง/อัปเดตตารางในฐานข้อมูล"
 ( set -a; . "$ENV_FILE"; set +a; cd "$APP_DIR" && python3 app.py --init-db )
 install -m 755 "$SRC/reset-admin-password.sh" /usr/local/sbin/nong-spore-reset-password
 USERS=$( set -a; . "$ENV_FILE"; set +a; cd "$APP_DIR" && python3 app.py --count-users )
@@ -131,7 +152,7 @@ User=$SVC_USER
 Group=$SVC_USER
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$ENV_FILE
-ExecStart=/usr/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 --access-logfile - app:app
+ExecStart=/usr/bin/gunicorn --workers 3 --timeout 90 --bind 127.0.0.1:8000 --access-logfile - app:app
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
@@ -147,46 +168,102 @@ systemctl enable $APP >/dev/null
 systemctl restart $APP
 c_ok "service $APP ทำงานแล้ว"
 
-# ---------- 6. nginx ----------
+# ---------- 6. ใบรับรอง HTTPS ----------
+# spore.ino ใช้ WiFiClientSecure + setInsecure() จึงต้องส่งผ่าน HTTPS แต่ยอมรับใบรับรองที่เซ็นเอง
+c_step "เตรียมใบรับรอง HTTPS"
+IP=$(hostname -I | awk '{print $1}')
+mkdir -p "$SSL_DIR"; chmod 700 "$SSL_DIR"
+if [[ ! -s "$SSL_DIR/cert.pem" || ! -s "$SSL_DIR/key.pem" ]]; then
+  SAN="IP:${IP:-127.0.0.1},IP:127.0.0.1,DNS:localhost"
+  [[ "$DOMAIN" != "_" ]] && SAN="DNS:$DOMAIN,$SAN"
+  openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+    -keyout "$SSL_DIR/key.pem" -out "$SSL_DIR/cert.pem" \
+    -subj "/CN=${DOMAIN/#_/$IP}" -addext "subjectAltName=$SAN" 2>/dev/null
+  chmod 600 "$SSL_DIR/key.pem"
+  c_ok "สร้างใบรับรองแบบเซ็นเอง (อายุ 10 ปี) ที่ $SSL_DIR"
+else
+  c_ok "ใช้ใบรับรองเดิมที่ $SSL_DIR"
+fi
+
+# ---------- 7. nginx ----------
 c_step "ตั้งค่า Nginx"
 rm -f /etc/nginx/$APP.htpasswd   # เวอร์ชันเก่าใช้ basic auth ตอนนี้แอปจัดการการเข้าสู่ระบบเอง
 
+PROXY='
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 90s;'
+
 cat >/etc/nginx/sites-available/$APP <<EOF
+# HTTP: บอร์ดรุ่นเก่าส่งข้อมูลทาง HTTP ได้ หน้าเว็บจะถูกพาไป HTTPS
 server {
     listen $HTTP_PORT;
     listen [::]:$HTTP_PORT;
     server_name $DOMAIN;
     client_max_body_size 64k;
 
+    location = /api/ingest {$PROXY
+    }
+    location = /healthz {$PROXY
+    }
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+    location / {
+        return 301 https://\$host$([[ "$HTTPS_PORT" == "443" ]] || echo ":$HTTPS_PORT")\$request_uri;
+    }
+}
+
+# HTTPS: หน้าเว็บ + spore.ino ส่งข้อมูลมาที่ /api/ingest
+server {
+    listen $HTTPS_PORT ssl;
+    listen [::]:$HTTPS_PORT ssl;
+    http2 on;
+    server_name $DOMAIN;
+    client_max_body_size 64k;
+
+    ssl_certificate     $SSL_DIR/cert.pem;
+    ssl_certificate_key $SSL_DIR/key.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:nongspore:1m;
+
     add_header X-Content-Type-Options nosniff;
     add_header X-Frame-Options SAMEORIGIN;
 
-    # ESP32 ส่งข้อมูล (ยืนยันตัวตนด้วย X-Device-Token)
-    location = /api/ingest {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-    }
-    location = /healthz {
-        proxy_pass http://127.0.0.1:8000;
-    }
-    # หน้าเว็บและ API อื่น (แอปบังคับให้เข้าสู่ระบบเอง)
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    location / {$PROXY
     }
 }
 EOF
 ln -sf /etc/nginx/sites-available/$APP /etc/nginx/sites-enabled/$APP
-if [[ "$HTTP_PORT" == "80" ]]; then rm -f /etc/nginx/sites-enabled/default; fi
+if [[ "$HTTP_PORT" == "80" || "$HTTPS_PORT" == "443" ]]; then rm -f /etc/nginx/sites-enabled/default; fi
 nginx -t
 systemctl enable nginx >/dev/null
 systemctl reload nginx || systemctl restart nginx
-c_ok "Nginx พร้อม"
+c_ok "Nginx พร้อม (HTTP $HTTP_PORT, HTTPS $HTTPS_PORT)"
 
-# ---------- 7. สำรองฐานข้อมูลรายวัน ----------
+# ---------- 8. Let's Encrypt (ถ้ามีโดเมน) ----------
+if [[ "$DOMAIN" != "_" && -n "$LE_EMAIL" ]]; then
+  c_step "ขอใบรับรอง Let's Encrypt สำหรับ $DOMAIN"
+  apt-get install -y -q certbot
+  mkdir -p /var/www/html
+  if certbot certonly --webroot -w /var/www/html -d "$DOMAIN" -m "$LE_EMAIL" \
+       --agree-tos --non-interactive --keep-until-expiring; then
+    ln -sf "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" "$SSL_DIR/cert.pem"
+    ln -sf "/etc/letsencrypt/live/$DOMAIN/privkey.pem" "$SSL_DIR/key.pem"
+    mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+    printf '#!/bin/sh\nsystemctl reload nginx\n' >/etc/letsencrypt/renewal-hooks/deploy/$APP-nginx
+    chmod 755 /etc/letsencrypt/renewal-hooks/deploy/$APP-nginx
+    nginx -t && systemctl reload nginx
+    c_ok "ใช้ใบรับรอง Let's Encrypt แล้ว (ต่ออายุอัตโนมัติ)"
+  else
+    c_warn "ขอใบรับรองไม่สำเร็จ (ตรวจว่าโดเมนชี้มาที่เครื่องนี้และเปิดพอร์ต 80) ใช้ใบรับรองเซ็นเองไปก่อน"
+  fi
+fi
+
+# ---------- 9. สำรองฐานข้อมูลรายวัน ----------
 c_step "ตั้งค่าสำรองฐานข้อมูลทุกวัน (เก็บ 14 วัน)"
 mkdir -p /var/backups/$APP; chmod 700 /var/backups/$APP
 cat >/etc/cron.daily/$APP-backup <<EOF
@@ -197,26 +274,29 @@ EOF
 chmod 755 /etc/cron.daily/$APP-backup
 c_ok "สำรองไว้ที่ /var/backups/$APP"
 
-# ---------- 8. ตรวจสอบ ----------
+# ---------- 10. ตรวจสอบ ----------
 c_step "ตรวจสอบระบบ"
-for i in {1..10}; do
-  if curl -fs "http://127.0.0.1:$HTTP_PORT/healthz" >/dev/null; then c_ok "เว็บตอบสนองปกติ"; break; fi
+for i in {1..15}; do
+  if curl -fsk "https://127.0.0.1:$HTTPS_PORT/healthz" >/dev/null; then c_ok "เว็บตอบสนองปกติ (HTTPS)"; break; fi
   sleep 1
-  [[ $i == 10 ]] && die "เว็บไม่ตอบสนอง ดู log ด้วย: journalctl -u $APP -n 50"
+  [[ $i == 15 ]] && die "เว็บไม่ตอบสนอง ดู log ด้วย: journalctl -u $APP -n 50"
 done
+CODE=$(curl -sk -o /dev/null -w '%{http_code}' -X POST "https://127.0.0.1:$HTTPS_PORT/api/ingest" \
+  -H 'Content-Type: application/json' -H 'X-Device-Token: wrong-token' -d '{}')
+[[ "$CODE" == "401" ]] && c_ok "/api/ingest พร้อมรับข้อมูลจากบอร์ด (token ผิดถูกปฏิเสธ)" \
+  || c_warn "/api/ingest ตอบ $CODE (คาดว่า 401)"
 
-IP=$(hostname -I | awk '{print $1}')
-URL="http://${IP}$([[ "$HTTP_PORT" == "80" ]] || echo ":$HTTP_PORT")"
+HOST=$([[ "$DOMAIN" != "_" ]] && echo "$DOMAIN" || echo "$IP")
+HTTPS_URL="https://${HOST}$([[ "$HTTPS_PORT" == "443" ]] || echo ":$HTTPS_PORT")"
 {
   echo "Nong Spore AI - ติดตั้งเมื่อ $(date '+%F %T')"
-  echo "URL หน้าเว็บ     : $URL"
-  echo "พอร์ตเว็บ       : $HTTP_PORT/tcp"
+  echo "URL หน้าเว็บ          : $HTTPS_URL"
   if [[ -n "$NEW_ADMIN_PASS" ]]; then
-    echo "ผู้ใช้หน้าเว็บ    : $ADMIN_USER"
-    echo "รหัสผ่านหน้าเว็บ : $NEW_ADMIN_PASS"
+    echo "ผู้ใช้หน้าเว็บ         : $ADMIN_USER"
+    echo "รหัสผ่านหน้าเว็บ      : $NEW_ADMIN_PASS"
   fi
-  echo "SERVER_URL (ESP32)  : $URL"
-  echo "DEVICE_TOKEN (ESP32): $DEVICE_TOKEN"
+  echo "SERVER_URL (spore.ino)  : $HTTPS_URL/api/ingest"
+  echo "DEVICE_TOKEN (spore.ino): $DEVICE_TOKEN"
 } > "$CRED_FILE.new"
 if [[ -z "$NEW_ADMIN_PASS" && -f "$CRED_FILE" ]]; then
   grep -E 'ผู้ใช้หน้าเว็บ|รหัสผ่านหน้าเว็บ' "$CRED_FILE" >> "$CRED_FILE.new" || true
@@ -228,13 +308,21 @@ echo "================================================================"
 cat "$CRED_FILE"
 echo "----------------------------------------------------------------"
 echo "ข้อมูลนี้บันทึกไว้ที่ $CRED_FILE (อ่านได้เฉพาะ root)"
-echo "นำ SERVER_URL และ DEVICE_TOKEN ไปใส่ใน mushroom_house_wifi.ino แล้วอัปโหลดลงบอร์ด"
+echo "ตั้งค่าในเฟิร์มแวร์ spore.ino ให้ตรงกับด้านบน:"
+echo "  const char* SERVER_URL   = \"$HTTPS_URL/api/ingest\";"
+echo "  const char* DEVICE_TOKEN = \"$DEVICE_TOKEN\";"
+echo "  (หรือถ้าไม่อยากแก้เฟิร์มแวร์ ให้รันใหม่ด้วย DEVICE_TOKEN=<ค่าในเฟิร์มแวร์> bash install.sh)"
+if [[ "$DOMAIN" == "_" || -z "$LE_EMAIL" ]]; then
+  echo "ใบรับรองเป็นแบบเซ็นเอง: เบราว์เซอร์จะเตือนครั้งแรก ให้กด 'ดำเนินการต่อ' ได้"
+  echo "  (บอร์ด ESP32 ใช้ setInsecure() จึงเชื่อมต่อได้ตามปกติ)"
+fi
 echo "เพิ่ม/ลบผู้ใช้และเปลี่ยนรหัสผ่าน: ทำได้ในหน้าเว็บ ส่วน 'ผู้ใช้งาน'"
 echo "ลืมรหัสผ่าน admin: nong-spore-reset-password [ชื่อผู้ใช้]"
+echo "อัปเดตเวอร์ชัน: git pull แล้ว bash install.sh อีกครั้ง"
 echo "ดู log: journalctl -u $APP -f"
 echo "พอร์ตที่ใช้:"
-echo "  - $HTTP_PORT/tcp  หน้าเว็บและ API (Nginx)  <- เปิด firewall พอร์ตนี้"
+echo "  - $HTTPS_PORT/tcp  HTTPS หน้าเว็บและ API (Nginx)  <- เปิด firewall"
+echo "  - $HTTP_PORT/tcp   HTTP (พาไป HTTPS)               <- เปิด firewall"
 echo "  - 8000/tcp  Gunicorn (ฟังเฉพาะ 127.0.0.1 ไม่ต้องเปิด)"
 echo "  - 3306/tcp  MariaDB (ฟังเฉพาะ localhost ไม่ต้องเปิด)"
-echo "แนะนำให้ใช้ HTTPS เมื่อมีโดเมน: apt install certbot python3-certbot-nginx && certbot --nginx"
 echo "================================================================"
