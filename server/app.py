@@ -3,6 +3,7 @@ import csv
 import hmac
 import io
 import json
+import math
 import urllib.error
 import urllib.request
 import os
@@ -41,6 +42,9 @@ if os.environ.get("DB_SSL") == "1":  # ฐานข้อมูลบนคล�
 DEVICE_TOKEN = os.environ.get("DEVICE_TOKEN", "")
 RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "180"))
 ONLINE_SEC = 30
+# เกณฑ์เครื่องพ่นหมอกตั้งไว้ในเฟิร์มแวร์ spore.ino (mistOnHumidity / mistOffHumidity) เว็บสั่งเปลี่ยนไม่ได้
+MIST_ON = float(os.environ.get("MIST_ON_HUM", "75"))
+MIST_OFF = float(os.environ.get("MIST_OFF_HUM", "85"))
 
 SCHEMA = [
     """CREATE TABLE IF NOT EXISTS readings (
@@ -52,6 +56,11 @@ SCHEMA = [
         auto_mode TINYINT(1) NOT NULL,
         sensor_ok TINYINT(1) NOT NULL,
         rssi SMALLINT NULL,
+        mist TINYINT(1) NULL,
+        t1 DECIMAL(4,1) NULL,
+        h1 DECIMAL(4,1) NULL,
+        t2 DECIMAL(4,1) NULL,
+        h2 DECIMAL(4,1) NULL,
         INDEX idx_ts (ts)
     ) ENGINE=InnoDB""",
     """CREATE TABLE IF NOT EXISTS device_state (
@@ -82,6 +91,14 @@ SCHEMA = [
     ) ENGINE=InnoDB""",
     "INSERT IGNORE INTO device_state (id) VALUES (1)",
 ]
+# คอลัมน์ที่เพิ่มทีหลัง: ฐานข้อมูลเดิมที่สร้างไว้แล้วจะถูกเติมให้ตอนเริ่มรัน
+MIGRATIONS = [
+    ("readings", "mist", "TINYINT(1) NULL"),
+    ("readings", "t1", "DECIMAL(4,1) NULL"),
+    ("readings", "h1", "DECIMAL(4,1) NULL"),
+    ("readings", "t2", "DECIMAL(4,1) NULL"),
+    ("readings", "h2", "DECIMAL(4,1) NULL"),
+]
 
 
 def db():
@@ -110,6 +127,46 @@ def event(level, msg):
 
 def num(v):
     return None if v is None else float(v)
+
+
+def fnum(v):
+    """ค่าตัวเลขจากบอร์ด: null, NaN, ข้อความ หรือ true/false -> None"""
+    if isinstance(v, bool):
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) else None
+
+
+def flag(v):
+    return None if v is None else bool(v)
+
+
+def parse_reading(d):
+    """แปลงข้อมูลจากบอร์ดให้เป็นรูปเดียวกัน รองรับทั้ง spore.ino (DHT11 2 ตัว + เครื่องพ่นหมอก) และเฟิร์มแวร์รุ่นเก่า"""
+    t1, h1 = fnum(d.get("sensor1_temp")), fnum(d.get("sensor1_hum"))
+    t2, h2 = fnum(d.get("sensor2_temp")), fnum(d.get("sensor2_hum"))
+    temp, hum = fnum(d.get("temp")), fnum(d.get("hum"))
+    hum_ok = lambda h: h is not None and 0 <= h <= 100
+    if "sensorOk" in d:  # เฟิร์มแวร์รุ่นเก่าบอกสถานะเซนเซอร์มาเอง
+        ok = bool(d.get("sensorOk"))
+    elif "sensor1_temp" in d or "sensor2_temp" in d:
+        # spore.ino ไม่ส่ง sensorOk: ถ้าอ่านตัวใดพลาด ค่าของตัวนั้นเป็น NaN (มาเป็น null)
+        # ส่วน temp/hum ยังเป็นค่าเฉลี่ยรอบก่อน จึงต้องดูจากค่าดิบของเซนเซอร์ทั้งสองตัว
+        ok = t1 is not None and t2 is not None and hum_ok(h1) and hum_ok(h2)
+        if ok:
+            temp, hum = round((t1 + t2) / 2, 1), round((h1 + h2) / 2, 1)
+    else:
+        ok = temp is not None and hum_ok(hum)
+    ok = ok and temp is not None and hum is not None
+    if not ok:
+        temp = hum = None
+    return {"ok": ok, "temp": temp, "hum": hum, "t1": t1, "h1": h1, "t2": t2, "h2": h2,
+            "fan": bool(d.get("fan")), "mist": flag(d.get("mist")),
+            "auto": bool(d.get("auto", True)), "rssi": fnum(d.get("rssi")),
+            "uptime": fnum(d.get("uptime")), "fanOnSec": fnum(d.get("fanOnSec"))}
 
 
 def state():
@@ -263,10 +320,13 @@ _chat_hits = {}  # uid -> [timestamps]
 SYSTEM_PROMPT = """คุณคือ "น้องสปอร์" ผู้ช่วย AI ของระบบ Nong Spore AI ระบบติดตามและควบคุมโรงเรือนเพาะเห็ด
 
 ## ข้อมูลระบบ
-- บอร์ด ESP32 + เซนเซอร์ DHT11 (GPIO4) วัดอุณหภูมิ/ความชื้นทุก 2.5 วินาที, รีเลย์พัดลม (GPIO26, Active-LOW), จอ LCD 16x2 I2C (SDA21, SCL22)
-- พัดลมโหมดอัตโนมัติ: เปิดเมื่ออุณหภูมิ ≥ เกณฑ์เปิด ปิดเมื่อ < เกณฑ์ปิด (ค่าเริ่มต้น 30/28°C) อ่านเซนเซอร์ไม่ได้จะปิดพัดลม
+- บอร์ด ESP32 + เซนเซอร์ DHT11 2 ตัว (GPIO4, GPIO5) ใช้ค่าเฉลี่ยของสองตัว อ่านทุก 2.5 วินาที, รีเลย์พัดลม 2 ช่อง (GPIO26, GPIO27, Active-LOW), รีเลย์กดปุ่มเครื่องพ่นหมอก (GPIO25), จอ LCD 16x2 I2C (SDA21, SCL22)
+- พัดลมโหมดอัตโนมัติ: เปิดเมื่ออุณหภูมิเฉลี่ย ≥ เกณฑ์เปิด ปิดเมื่อ ≤ เกณฑ์ปิด (ค่าเริ่มต้น 30/28°C)
+- เครื่องพ่นหมอกโหมดอัตโนมัติ: เปิดเมื่อความชื้นเฉลี่ย < 75% ปิดเมื่อ ≥ 85% (ตั้งในเฟิร์มแวร์ เปลี่ยนจากเว็บไม่ได้) บอร์ดสั่งโดยกดปุ่มสลับ จึงต้องปิดเครื่องพ่นหมอกด้วยมือก่อนเปิดบอร์ด ไม่เช่นนั้นสถานะจะกลับด้าน
+- ถ้า DHT11 ตัวใดตัวหนึ่งอ่านไม่ได้ บอร์ดจะคงสถานะพัดลมและเครื่องพ่นหมอกไว้ตามเดิม
+- โหมดสั่งเอง: เว็บสั่งเปิด/ปิดพัดลมได้ ส่วนเครื่องพ่นหมอกจะหยุดทำงานอัตโนมัติ
 - บอร์ดส่งข้อมูลขึ้นเว็บทุก 10 วินาทีผ่าน Wi-Fi 2.4 GHz หรือฮอตสปอตมือถือ รับคำสั่งกลับในรอบถัดไป
-- จอ LCD บรรทัดล่าง: ONLINE=ปกติ, NOWIFI=ต่อ Wi-Fi ไม่ได้, NOSRV=ส่งถึงเว็บไม่ได้ (token ผิดหรือเว็บกำลังตื่น), SENSOR ERROR=สาย DHT11 มีปัญหา
+- จอ LCD: บรรทัดบน T:อุณหภูมิ H:ความชื้น บรรทัดล่าง F:พัดลม M:เครื่องพ่นหมอก W:OK=ต่อ Wi-Fi ได้ / W:--=ต่อ Wi-Fi ไม่ได้, DHT SENSOR ERROR=สาย DHT11 มีปัญหา, ถ้า W:OK แต่เว็บไม่ได้รับข้อมูล ให้ตรวจ DEVICE_TOKEN หรือรอเว็บตื่น
 - เว็บ nong-spore.onrender.com (Render แผนฟรี อาจพักและใช้เวลาตื่น ~1 นาที), ฐานข้อมูล TiDB Cloud
 - หน้าเว็บ: การ์ดอุณหภูมิ/ความชื้น/พัดลม/คะแนน, กราฟ 1 ชม.-30 วัน, ปุ่มควบคุม (อัตโนมัติ/สั่งเอง, ตั้งเกณฑ์), การแจ้งเตือน, คำแนะนำตามชนิดเห็ด, ตาราง+CSV, จัดการผู้ใช้ (ทุกคนเป็น admin), โหมดข้อมูลจำลองเปิดโดยแตะโลโก้เห็ด 5 ครั้งหรือ Ctrl+Shift+D
 - ค่าเหมาะสม: นางฟ้า/นางรม 25-30°C 80-90%RH, เห็ดฟาง 30-35°C 80-90%, หูหนู 25-32°C 80-90%, หลินจือ 25-30°C 85-95%
@@ -283,7 +343,7 @@ SYSTEM_PROMPT = """คุณคือ "น้องสปอร์" ผู้ช
 def _ctx_text(c):
     if not isinstance(c, dict):
         return "ไม่มีข้อมูล"
-    keep = ("demo", "online", "sensorOk", "temp", "hum", "fan", "auto", "tempOn", "tempOff",
+    keep = ("demo", "online", "sensorOk", "temp", "hum", "sensors", "fan", "mist", "mistOn", "mistOff", "auto", "tempOn", "tempOff",
             "species", "fanOnSec", "rangeHours", "summary", "score", "alerts")
     out = {k: c.get(k) for k in keep if k in c}
     return json.dumps(out, ensure_ascii=False, default=str)[:2000]
@@ -336,25 +396,34 @@ def ingest():
     if not DEVICE_TOKEN or not hmac.compare_digest(tok, DEVICE_TOKEN):
         abort(401)
     d = request.get_json(force=True, silent=True) or {}
-    ok = bool(d.get("sensorOk"))
-    temp, hum = (d.get("temp"), d.get("hum")) if ok else (None, None)
-    fan = bool(d.get("fan"))
+    r = parse_reading(d)
+    ok, temp, hum, fan, mist = r["ok"], r["temp"], r["hum"], r["fan"], r["mist"]
+    mode = "อัตโนมัติ" if r["auto"] else "สั่งเอง"
+    rssi = None if r["rssi"] is None else int(r["rssi"])
     s = state()
-    last = q("SELECT fan, sensor_ok, TIMESTAMPDIFF(SECOND, ts, NOW()) AS age FROM readings ORDER BY id DESC LIMIT 1", one=True)
+    last = q("SELECT fan, mist, sensor_ok, TIMESTAMPDIFF(SECOND, ts, NOW()) AS age FROM readings ORDER BY id DESC LIMIT 1", one=True)
 
-    q("INSERT INTO readings (ts, temp, hum, fan, auto_mode, sensor_ok, rssi) VALUES (NOW(),%s,%s,%s,%s,%s,%s)",
-      (temp, hum, fan, bool(d.get("auto", True)), ok, d.get("rssi")))
+    q("""INSERT INTO readings (ts, temp, hum, fan, auto_mode, sensor_ok, rssi, mist, t1, h1, t2, h2)
+         VALUES (NOW(),%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+      (temp, hum, fan, r["auto"], ok, rssi, mist, r["t1"], r["h1"], r["t2"], r["h2"]))
     q("UPDATE device_state SET last_seen=NOW(), ip=%s, uptime=%s, fan_on_sec=%s WHERE id=1",
-      (client_ip(), d.get("uptime"), d.get("fanOnSec")))
+      (client_ip(), None if r["uptime"] is None else int(r["uptime"]),
+       None if r["fanOnSec"] is None else int(r["fanOnSec"])))
 
     if last is None or last["age"] > 120:
         event("info", "บอร์ด ESP32 ออนไลน์")
     if last is not None:
         if bool(last["fan"]) != fan:
-            mode = "อัตโนมัติ" if d.get("auto", True) else "สั่งเอง"
             event("info", f"พัดลม{'เปิด' if fan else 'ปิด'} ({mode})" + (f" ที่ {temp}°C" if temp is not None else ""))
+        if mist is not None and last["mist"] is not None and bool(last["mist"]) != mist:
+            event("info", f"เครื่องพ่นหมอก{'เปิด' if mist else 'ปิด'}" + (f" ที่ความชื้น {hum}%" if hum is not None else ""))
         if bool(last["sensor_ok"]) != ok:
-            event("info" if ok else "error", "เซนเซอร์กลับมาอ่านค่าได้" if ok else "อ่านค่าเซนเซอร์ DHT11 ไม่ได้")
+            if ok:
+                event("info", "เซนเซอร์กลับมาอ่านค่าได้")
+            else:
+                bad = [n for n, (t, h) in (("DHT11 ตัวที่ 1", (r["t1"], r["h1"])), ("DHT11 ตัวที่ 2", (r["t2"], r["h2"])))
+                       if t is None or h is None or not 0 <= h <= 100]
+                event("error", "อ่านค่าเซนเซอร์ไม่ได้: " + (", ".join(bad) if bad else "DHT11"))
 
     if int(time.time()) % 600 < 10:  # ลบข้อมูลเก่าประมาณทุก 10 นาที
         q("DELETE FROM readings WHERE ts < NOW() - INTERVAL %s DAY", (RETENTION_DAYS,))
@@ -368,7 +437,7 @@ def status():
     s = state()
     age = q("SELECT TIMESTAMPDIFF(SECOND, last_seen, NOW()) AS a FROM device_state WHERE id=1", one=True)["a"]
     r = q("SELECT * FROM readings ORDER BY id DESC LIMIT 1", one=True)
-    last_ok = q("SELECT temp, hum, ts FROM readings WHERE sensor_ok=1 ORDER BY id DESC LIMIT 1", one=True)
+    last_ok = q("SELECT temp, hum, t1, h1, t2, h2, ts FROM readings WHERE sensor_ok=1 ORDER BY id DESC LIMIT 1", one=True)
     online = age is not None and age < ONLINE_SEC
     return jsonify({
         "online": online,
@@ -377,6 +446,12 @@ def status():
         "hum": num(last_ok["hum"]) if last_ok else None,
         "sensorOk": bool(r["sensor_ok"]) if r else False,
         "fan": bool(r["fan"]) if r else False,
+        "mist": flag(r["mist"]) if r else None,
+        "mistOn": MIST_ON, "mistOff": MIST_OFF,
+        # ค่าดิบของเซนเซอร์แต่ละตัวจากรอบล่าสุด (null = ตัวนั้นอ่านค่าไม่ได้) และรอบล่าสุดที่อ่านได้ครบ
+        "sensors": [{"temp": num(r["t1"]), "hum": num(r["h1"])}, {"temp": num(r["t2"]), "hum": num(r["h2"])}] if r else [],
+        "sensorsOk": [{"temp": num(last_ok["t1"]), "hum": num(last_ok["h1"])},
+                      {"temp": num(last_ok["t2"]), "hum": num(last_ok["h2"])}] if last_ok else [],
         "deviceAuto": bool(r["auto_mode"]) if r else True,
         "rssi": r["rssi"] if r else None,
         "ip": s["ip"], "uptime": s["uptime"], "fanOnSec": s["fan_on_sec"],
@@ -391,15 +466,16 @@ def history():
     bucket = max(10, hours * 3600 // 400)  # ไม่เกินประมาณ 400 จุด
     rows = q("""SELECT FROM_UNIXTIME(FLOOR(UNIX_TIMESTAMP(ts)/%s)*%s) AS t,
                        ROUND(AVG(temp),1) AS temp, ROUND(AVG(hum),1) AS hum, ROUND(AVG(fan),2) AS fan,
-                       MIN(temp) AS tmin, MAX(temp) AS tmax
+                       ROUND(AVG(mist),2) AS mist, MIN(temp) AS tmin, MAX(temp) AS tmax
                 FROM readings WHERE ts >= NOW() - INTERVAL %s HOUR AND sensor_ok=1
                 GROUP BY t ORDER BY t""", (bucket, bucket, hours))
     agg = q("""SELECT MIN(temp) tmin, AVG(temp) tavg, MAX(temp) tmax, MIN(hum) hmin, AVG(hum) havg, MAX(hum) hmax,
-                      AVG(fan) fan, COUNT(*) n FROM readings WHERE ts >= NOW() - INTERVAL %s HOUR AND sensor_ok=1""",
+                      AVG(fan) fan, AVG(mist) mist, COUNT(*) n FROM readings WHERE ts >= NOW() - INTERVAL %s HOUR AND sensor_ok=1""",
             (hours,), one=True)
     return jsonify({
         "bucket": bucket,
-        "data": [{"ts": r["t"].isoformat(), "temp": num(r["temp"]), "hum": num(r["hum"]), "fan": num(r["fan"])} for r in rows],
+        "data": [{"ts": r["t"].isoformat(), "temp": num(r["temp"]), "hum": num(r["hum"]), "fan": num(r["fan"]),
+                  "mist": num(r["mist"])} for r in rows],
         "summary": {k: (num(v) if k != "n" else v) for k, v in agg.items()},
     })
 
@@ -447,13 +523,15 @@ def clear_events():
 @app.get("/api/export.csv")
 def export_csv():
     hours = max(1, min(int(request.args.get("hours", 24)), 24 * 365))
-    rows = q("SELECT ts, temp, hum, fan, auto_mode, sensor_ok FROM readings WHERE ts >= NOW() - INTERVAL %s HOUR ORDER BY ts",
+    rows = q("SELECT ts, temp, hum, fan, mist, auto_mode, sensor_ok, t1, h1, t2, h2 FROM readings WHERE ts >= NOW() - INTERVAL %s HOUR ORDER BY ts",
              (hours,))
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["timestamp", "temperature_c", "humidity_pct", "fan", "auto", "sensor_ok"])
+    w.writerow(["timestamp", "temperature_c", "humidity_pct", "fan", "mist", "auto", "sensor_ok",
+                "sensor1_temp_c", "sensor1_hum_pct", "sensor2_temp_c", "sensor2_hum_pct"])
     for r in rows:
-        w.writerow([r["ts"].isoformat(), r["temp"], r["hum"], r["fan"], r["auto_mode"], r["sensor_ok"]])
+        w.writerow([r["ts"].isoformat(), r["temp"], r["hum"], r["fan"], r["mist"], r["auto_mode"], r["sensor_ok"],
+                    r["t1"], r["h1"], r["t2"], r["h2"]])
     name = f"mushroom_house_{datetime.now():%Y%m%d}.csv"
     return Response("﻿" + buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": f"attachment; filename={name}"})
@@ -485,6 +563,11 @@ def init_db():
     with c.cursor() as cur:
         for s in SCHEMA:
             cur.execute(s)
+        for table, col, ddl in MIGRATIONS:
+            cur.execute("SELECT COUNT(*) n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=%s AND TABLE_NAME=%s AND COLUMN_NAME=%s",
+                        (DB["database"], table, col))
+            if cur.fetchone()["n"] == 0:
+                cur.execute(f"ALTER TABLE `{table}` ADD COLUMN `{col}` {ddl}")
     c.close()
 
 

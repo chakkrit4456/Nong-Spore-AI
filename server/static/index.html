@@ -43,7 +43,12 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-temp
 .kpi .val{font-size:34px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .kpi .val small{font-size:16px;color:var(--mute);font-weight:500}.kpi .sub{font-size:13px;color:var(--mute)}
 .bar{height:6px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
-.fan{width:40px;height:40px;float:right;color:var(--mute)}.fan.spin{animation:sp .8s linear infinite;color:var(--acc)}@keyframes sp{to{transform:rotate(360deg)}}
+.fan{width:40px;height:40px;float:right;color:var(--mute)}.fan.spin{animation:sp .8s linear infinite;color:var(--acc)}
+.kpis{grid-column:1/-1;display:grid;gap:16px;grid-template-columns:repeat(5,minmax(0,1fr))}.kpis .kpi{grid-column:auto}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.kpis{grid-template-columns:1fr}}
+.mistico{width:40px;height:40px;float:right;color:var(--mute)}.mistico.on{color:var(--h);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:translateY(-3px)}}
+table.sens{margin-top:12px;font-size:13px}.sens .bad{color:var(--bad);font-weight:500}@keyframes sp{to{transform:rotate(360deg)}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:transparent;color:var(--ink);border-radius:0;padding:4px 10px;font-weight:400}.seg button.on{background:var(--acc);color:#fff}
 .chartbox{position:relative;height:300px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row label{min-width:120px;color:var(--mute)}
@@ -109,12 +114,13 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
   <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/></symbol>
+  <symbol id="i-mist" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 19v1M8 14v1M16 19v1M16 14v1M12 21v1M12 16v1"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
 </svg>
 <script>const I=(n,c="")=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;</script>
 
 <header>
-  <h1><span class="logo"><svg class="i lg"><use href="#i-mush"/></svg></span><span>Nong Spore AI <small>ระบบติดตามโรงเรือนเพาะเห็ด · ESP32 + DHT11</small></span></h1>
+  <h1><span class="logo"><svg class="i lg"><use href="#i-mush"/></svg></span><span>Nong Spore AI <small>ระบบติดตามโรงเรือนเพาะเห็ด · ESP32 + DHT11 ×2</small></span></h1>
   <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connTxt">กำลังโหลด...</span></span>
   <span class="seg" id="demoSeg" title="สลับแหล่งข้อมูล"><button data-d="1" class="on">จำลอง</button><button data-d="0">จริง</button></span>
   <span class="pill"><svg class="i"><use href="#i-user"/></svg><span id="meName">-</span></span>
@@ -123,17 +129,21 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 </header>
 
 <main>
-  <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-temp"/></svg>อุณหภูมิ</div><div class="val" id="kT">--<small>°C</small></div><div class="sub" id="kTs">-</div><div class="bar"><i id="bT"></i></div></section>
-  <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-drop"/></svg>ความชื้นสัมพัทธ์</div><div class="val" id="kH">--<small>%</small></div><div class="sub" id="kHs">-</div><div class="bar"><i id="bH"></i></div></section>
+  <div class="kpis">
+  <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-temp"/></svg>อุณหภูมิเฉลี่ย</div><div class="val" id="kT">--<small>°C</small></div><div class="sub" id="kTs">-</div><div class="bar"><i id="bT"></i></div></section>
+  <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-drop"/></svg>ความชื้นเฉลี่ย</div><div class="val" id="kH">--<small>%</small></div><div class="sub" id="kHs">-</div><div class="bar"><i id="bH"></i></div></section>
   <section class="card kpi"><svg class="i fan" id="fanIco"><use href="#i-fan"/></svg>
     <div class="lbl"><svg class="i"><use href="#i-fan"/></svg>พัดลมระบายอากาศ</div><div class="val" id="kF">--</div><div class="sub" id="kFs">-</div></section>
+  <section class="card kpi"><svg class="i mistico" id="mistIco"><use href="#i-mist"/></svg>
+    <div class="lbl"><svg class="i"><use href="#i-mist"/></svg>เครื่องพ่นหมอก</div><div class="val" id="kM">--</div><div class="sub" id="kMs">-</div></section>
   <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-gauge"/></svg>คะแนนสภาพแวดล้อม</div><div class="val" id="kS">--<small>/100</small></div><div class="sub" id="kSs">-</div><div class="bar"><i id="bS"></i></div></section>
+  </div>
 
   <section class="card c8">
     <h3><span><svg class="i"><use href="#i-chart"/></svg>กราฟอุณหภูมิและความชื้น</span>
       <span class="seg" id="rangeSeg"><button data-h="1">1 ชม.</button><button data-h="6" class="on">6 ชม.</button><button data-h="24">24 ชม.</button><button data-h="168">7 วัน</button><button data-h="720">30 วัน</button></span></h3>
     <div class="chartbox"><canvas id="chart"></canvas></div>
-    <p class="muted">เส้นประสีส้มคือเกณฑ์เปิดพัดลม เส้นประสีเทาคือเกณฑ์ปิดพัดลม แถบจางด้านล่างคือช่วงที่พัดลมทำงาน</p>
+    <p class="muted">เส้นประสีส้มคือเกณฑ์เปิดพัดลม เส้นประสีเทาคือเกณฑ์ปิดพัดลม แถบจางสีเขียวคือช่วงที่พัดลมทำงาน แถบจางสีฟ้า (ครึ่งความสูง) คือช่วงที่เครื่องพ่นหมอกทำงาน</p>
   </section>
 
   <section class="card c4">
@@ -143,13 +153,15 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
     <p class="muted" id="modeHint"></p>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <div class="row"><label>เปิดพัดลมเมื่อ ≥</label><input type="number" id="cfgOn" step="0.5" style="width:80px"> °C</div>
-    <div class="row"><label>ปิดพัดลมเมื่อ &lt;</label><input type="number" id="cfgOff" step="0.5" style="width:80px"> °C</div>
+    <div class="row"><label>ปิดพัดลมเมื่อ ≤</label><input type="number" id="cfgOff" step="0.5" style="width:80px"> °C</div>
     <button id="saveCfg"><svg class="i"><use href="#i-save"/></svg>บันทึกเกณฑ์</button>
+    <p class="muted" id="mistCfg"></p>
     <p class="muted" id="cfgMsg">คำสั่งจะส่งถึงบอร์ดในรอบส่งข้อมูลถัดไป (ไม่เกิน 10 วินาที)</p>
   </section>
 
   <section class="card c4"><h3><span><svg class="i"><use href="#i-monitor"/></svg>จอ LCD ที่กล่องควบคุม</span></h3><div class="lcd" id="lcd">
                 </div>
+    <table class="sens"><thead><tr><th>เซนเซอร์</th><th>อุณหภูมิ (°C)</th><th>ความชื้น (%)</th></tr></thead><tbody id="sensTbl"></tbody></table>
     <p class="muted"><svg class="i"><use href="#i-wifi"/></svg> <span id="devInfo">-</span></p></section>
   <section class="card c4"><h3><span><svg class="i"><use href="#i-bell"/></svg>การแจ้งเตือน</span></h3><div id="alerts"></div></section>
   <section class="card c4"><h3><span><svg class="i"><use href="#i-list"/></svg>บันทึกเหตุการณ์</span><button class="ghost sm" id="clrLog"><svg class="i"><use href="#i-trash"/></svg>ล้าง</button></h3><ul class="list" id="log"></ul></section>
@@ -163,7 +175,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 
   <section class="card"><h3><span><svg class="i"><use href="#i-table"/></svg>ตารางข้อมูล</span>
       <a id="csv" href="/api/export.csv?hours=24" download><button class="ghost sm" tabindex="-1"><svg class="i"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button></a></h3>
-    <div style="overflow:auto;max-height:320px"><table><thead><tr><th>เวลา</th><th>อุณหภูมิ (°C)</th><th>ความชื้น (%)</th><th>พัดลมทำงาน</th></tr></thead><tbody id="tbl"></tbody></table></div></section>
+    <div style="overflow:auto;max-height:320px"><table><thead><tr><th>เวลา</th><th>อุณหภูมิ (°C)</th><th>ความชื้น (%)</th><th>พัดลมทำงาน</th><th>พ่นหมอกทำงาน</th></tr></thead><tbody id="tbl"></tbody></table></div></section>
 
   <section class="card c8"><h3><span><svg class="i"><use href="#i-users"/></svg>ผู้ใช้งาน</span><span class="muted">ผู้ใช้ทุกคนมีสิทธิ์ผู้ดูแลระบบ</span></h3>
     <div style="overflow:auto"><table><thead><tr><th>ชื่อผู้ใช้</th><th>สร้างเมื่อ</th><th>เข้าระบบล่าสุด</th><th></th></tr></thead><tbody id="userTbl"></tbody></table></div></section>
@@ -229,32 +241,37 @@ function demoTemp(ts){const d=new Date(ts),hr=d.getHours()+d.getMinutes()/60,day
   return 27.6+3.4*Math.sin((hr-9)/24*2*Math.PI)+day*.8+(Math.random()-.5)*.6}
 function demoEvent(msg,level="info"){DEV.unshift({ts:new Date().toISOString(),level,msg});DEV=DEV.slice(0,100)}
 function demoInit(){
-  const now=Date.now();DHIST=[];let fan=false,fanSec=0;
-  for(let ts=now-30*864e5;ts<=now;ts+=DSTEP){const raw=demoTemp(ts);if(raw>=30)fan=true;else if(raw<28)fan=false;
+  const now=Date.now();DHIST=[];let fan=false,mist=false,fanSec=0;
+  for(let ts=now-30*864e5;ts<=now;ts+=DSTEP){const raw=demoTemp(ts);if(raw>=30)fan=true;else if(raw<=28)fan=false;
     const t=fan?raw-.8:raw;if(fan)fanSec+=DSTEP/1000;
-    DHIST.push({ts,temp:+t.toFixed(1),hum:+Math.min(97,Math.max(62,86-(t-27)*2.4+(Math.random()-.5)*3)).toFixed(1),fan:fan?1:0})}
+    const h=Math.min(97,Math.max(62,86-(t-27)*2.4+(Math.random()-.5)*3+(mist?4:0)));if(h<75)mist=true;else if(h>=85)mist=false;
+    DHIST.push({ts,temp:+t.toFixed(1),hum:+h.toFixed(1),fan:fan?1:0,mist:mist?1:0})}
   const l=DHIST.at(-1);
-  DS={temp:l.temp,hum:l.hum,fan:!!l.fan,auto:true,deviceAuto:true,tempOn:30,tempOff:28,sensorOk:true,online:true,
+  DS={temp:l.temp,hum:l.hum,fan:!!l.fan,mist:!!l.mist,mistOn:75,mistOff:85,auto:true,deviceAuto:true,tempOn:30,tempOff:28,sensorOk:true,online:true,
       rssi:-58,ip:"demo",uptime:3*86400,fanOnSec:fanSec,species:$("species").value||"oyster"};
+  demoSensors();
   DEV=[];[["บอร์ด ESP32 ออนไลน์",-7200e3],["พัดลมเปิด (อัตโนมัติ) ที่ 30.1°C",-3600e3],["พัดลมปิด (อัตโนมัติ) ที่ 27.9°C",-1500e3]]
     .forEach(([m,o])=>DEV.unshift({ts:new Date(now+o).toISOString(),level:"info",msg:m}));
 }
+function demoSensors(){const j=v=>+(v+(Math.random()-.5)*.8).toFixed(1);
+  DS.sensors=[{temp:j(DS.temp+.3),hum:j(DS.hum-1)},{temp:j(DS.temp-.3),hum:j(DS.hum+1)}];DS.sensorsOk=DS.sensors}
 function demoTick(){
   const now=Date.now(),target=demoTemp(now);let t=DS.temp+(target-DS.temp)*.15+(DS.fan?-.25:.08);
-  let h=Math.min(97,Math.max(60,DS.hum+(DS.fan?-.4:.25)+(Math.random()-.5)));
-  const was=DS.fan;
-  if(DS.auto){if(t>=DS.tempOn)DS.fan=true;else if(t<DS.tempOff)DS.fan=false}
+  let h=Math.min(97,Math.max(60,DS.hum+(DS.fan?-.4:.25)+(DS.mist?.8:-.2)+(Math.random()-.5)));
+  const was=DS.fan,wasM=DS.mist;
+  if(DS.auto){if(t>=DS.tempOn)DS.fan=true;if(t<=DS.tempOff)DS.fan=false;if(h<DS.mistOn)DS.mist=true;if(h>=DS.mistOff)DS.mist=false}
   if(DS.fan!==was)demoEvent(`พัดลม${DS.fan?"เปิด":"ปิด"} (อัตโนมัติ) ที่ ${t.toFixed(1)}°C`);
-  DS.temp=+t.toFixed(1);DS.hum=+h.toFixed(1);DS.uptime+=3;if(DS.fan)DS.fanOnSec+=3;
-  if(now-DHIST.at(-1).ts>=60e3)DHIST.push({ts:now,temp:DS.temp,hum:DS.hum,fan:DS.fan?1:0});
+  if(DS.mist!==wasM)demoEvent(`เครื่องพ่นหมอก${DS.mist?"เปิด":"ปิด"} ที่ความชื้น ${h.toFixed(1)}%`);
+  DS.temp=+t.toFixed(1);DS.hum=+h.toFixed(1);DS.uptime+=3;if(DS.fan)DS.fanOnSec+=3;demoSensors();
+  if(now-DHIST.at(-1).ts>=60e3)DHIST.push({ts:now,temp:DS.temp,hum:DS.hum,fan:DS.fan?1:0,mist:DS.mist?1:0});
   loadStatus();
 }
 function demoHistory(hours){
   const cut=Date.now()-hours*3600e3,pts=DHIST.filter(x=>x.ts>=cut),bucket=Math.max(60e3,hours*3600e3/400),m=new Map();
-  pts.forEach(x=>{const k=Math.floor(x.ts/bucket)*bucket,a=m.get(k)||{n:0,t:0,h:0,f:0};a.n++;a.t+=x.temp;a.h+=x.hum;a.f+=x.fan;m.set(k,a)});
-  const data=[...m].map(([k,a])=>({ts:new Date(k).toISOString(),temp:+(a.t/a.n).toFixed(1),hum:+(a.h/a.n).toFixed(1),fan:+(a.f/a.n).toFixed(2)}));
+  pts.forEach(x=>{const k=Math.floor(x.ts/bucket)*bucket,a=m.get(k)||{n:0,t:0,h:0,f:0,m:0};a.n++;a.t+=x.temp;a.h+=x.hum;a.f+=x.fan;a.m+=x.mist||0;m.set(k,a)});
+  const data=[...m].map(([k,a])=>({ts:new Date(k).toISOString(),temp:+(a.t/a.n).toFixed(1),hum:+(a.h/a.n).toFixed(1),fan:+(a.f/a.n).toFixed(2),mist:+(a.m/a.n).toFixed(2)}));
   const T=pts.map(x=>x.temp),Hm=pts.map(x=>x.hum),avg=v=>v.reduce((a,b)=>a+b,0)/(v.length||1);
-  return{data,summary:{n:pts.length,tmin:Math.min(...T),tavg:avg(T),tmax:Math.max(...T),hmin:Math.min(...Hm),havg:avg(Hm),hmax:Math.max(...Hm),fan:avg(pts.map(x=>x.fan))}};
+  return{data,summary:{n:pts.length,tmin:Math.min(...T),tavg:avg(T),tmax:Math.max(...T),hmin:Math.min(...Hm),havg:avg(Hm),hmax:Math.max(...Hm),fan:avg(pts.map(x=>x.fan)),mist:avg(pts.map(x=>x.mist||0))}};
 }
 function setDemo(on){
   demo=on;store.set("ns_demo",on?"1":"0");document.body.classList.toggle("demo",on);
@@ -293,36 +310,57 @@ function render(){
   const tState=S.temp==null?"-":S.temp<p.t[0]?"เย็นเกินไป":S.temp>p.t[1]?"ร้อนเกินไป":"เหมาะสม";
   const hState=S.hum==null?"-":S.hum<p.h[0]?"แห้งเกินไป":S.hum>p.h[1]?"ชื้นเกินไป":"เหมาะสม";
   const stale=live?"":" · ค่าล่าสุดที่บันทึก";
-  $("kTs").textContent=`${tState} · เป้าหมาย ${p.t[0]}–${p.t[1]}°C${stale}`;$("kHs").textContent=`${hState} · เป้าหมาย ${p.h[0]}–${p.h[1]}%`;
+  $("kTs").textContent=`${tState} · เป้าหมาย ${p.t[0]}–${p.t[1]}°C${stale}`;$("kHs").textContent=`${hState} · เป้าหมาย ${p.h[0]}–${p.h[1]}%${stale}`;
   const bar=(el,v,lo,hi,good)=>{$(el).style.width=v==null?"0":Math.max(3,Math.min(100,(v-lo)/(hi-lo)*100))+"%";$(el).style.background=good?"var(--ok)":"var(--warn)"};
   bar("bT",S.temp,15,40,tState==="เหมาะสม");bar("bH",S.hum,40,100,hState==="เหมาะสม");
   const fanOn=S.online&&S.fan;
   $("kF").textContent=S.online?(S.fan?"ทำงาน":"หยุด"):"--";$("kF").style.color=fanOn?"var(--acc)":"";$("fanIco").classList.toggle("spin",fanOn);
   $("kFs").textContent=`${S.auto?"อัตโนมัติ":"สั่งเอง"} · ทำงานสะสม ${fmtDur(S.fanOnSec)}`;
+  const hasMist=S.mist!=null,mistOn=S.online&&S.mist===true;
+  $("kM").textContent=S.online&&hasMist?(S.mist?"ทำงาน":"หยุด"):"--";$("kM").style.color=mistOn?"var(--h)":"";$("mistIco").classList.toggle("on",mistOn);
+  $("kMs").textContent=!hasMist?"บอร์ดไม่ได้ส่งสถานะเครื่องพ่นหมอก":S.deviceAuto?`อัตโนมัติ · เปิด < ${S.mistOn}% ปิด ≥ ${S.mistOff}%`:"สั่งเอง · บอร์ดหยุดควบคุมเครื่องพ่นหมอก";
   const sc=score(S.temp,S.hum,p);$("kS").innerHTML=(sc??"--")+"<small>/100</small>";
   $("kSs").textContent=sc==null?"-":sc>=85?"ดีมาก เหมาะกับการออกดอก":sc>=60?"พอใช้ ควรปรับเล็กน้อย":"ไม่เหมาะ ควรแก้ไขทันที";
   $("bS").style.width=(sc??0)+"%";$("bS").style.background=sc>=85?"var(--ok)":sc>=60?"var(--warn)":"var(--bad)";
   document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on",(b.dataset.m==="auto")===S.auto));
   $("fanOn").disabled=!S.auto&&S.fan;$("fanOff").disabled=!S.auto&&!S.fan;
-  $("modeHint").textContent=S.auto?`อัตโนมัติ: เปิดเมื่อ ≥ ${S.tempOn}°C ปิดเมื่อ < ${S.tempOff}°C (กดปุ่มพัดลมเพื่อสลับเป็นสั่งเอง)`:"สั่งเอง: พัดลมจะไม่ทำงานตามอุณหภูมิ อย่าลืมกลับไปโหมดอัตโนมัติ";
+  $("modeHint").textContent=S.auto?`อัตโนมัติ: เปิดเมื่อ ≥ ${S.tempOn}°C ปิดเมื่อ ≤ ${S.tempOff}°C (กดปุ่มพัดลมเพื่อสลับเป็นสั่งเอง)`:"สั่งเอง: พัดลมจะไม่ทำงานตามอุณหภูมิ และเครื่องพ่นหมอกจะหยุดทำงานอัตโนมัติ อย่าลืมกลับไปโหมดอัตโนมัติ";
+  $("mistCfg").textContent=`เครื่องพ่นหมอก: เปิดเมื่อความชื้น < ${S.mistOn??75}% ปิดเมื่อ ≥ ${S.mistOff??85}% (ตั้งไว้ในเฟิร์มแวร์ เปลี่ยนจากหน้าเว็บไม่ได้)`;
   if(document.activeElement!==$("cfgOn"))$("cfgOn").value=S.tempOn;if(document.activeElement!==$("cfgOff"))$("cfgOff").value=S.tempOff;
   const pad=s=>(s+" ".repeat(16)).slice(0,16);
-  $("lcd").textContent=!S.online?pad("NO CONNECTION")+"\n"+pad("CHECK ESP32"):S.sensorOk?pad(`T:${f1(S.temp)}°C H:${Math.round(S.hum)}%`)+"\n"+pad(`Fan:${S.fan?"ON ":"OFF"} ${S.deviceAuto?"AUTO":"MANUAL"}`):pad("SENSOR ERROR")+"\n"+pad("CHECK DHT11");
+  // แสดงแบบเดียวกับ updateLCD() ในเฟิร์มแวร์ spore.ino
+  const oo=v=>v==null?"--":v?"ON":"OFF";
+  $("lcd").textContent=!S.online?pad("NO CONNECTION")+"\n"+pad("CHECK ESP32"):S.sensorOk?pad(`T:${f1(S.temp)} H:${Math.round(S.hum)}%`)+"\n"+pad(`F:${oo(S.fan)} M:${oo(S.mist)} W:OK`):pad("DHT SENSOR ERROR")+"\n"+pad("Check Sensor");
+  renderSensors();
   $("devInfo").textContent=S.lastSeen?`IP ${S.ip||"-"} · ทำงานมา ${fmtDur(S.uptime)} · สัญญาณ ${S.rssi??"-"} dBm${S.rssi!=null?" ("+(S.rssi>-60?"แรง":S.rssi>-75?"ปานกลาง":"อ่อน")+")":""}`:"ยังไม่มีข้อมูลจากบอร์ด";
   renderAlerts(p,tState,hState);renderTips(p);
+}
+function badSensors(){return(S.sensors||[]).map((x,i)=>x.temp==null||x.hum==null?i+1:0).filter(Boolean)}
+function renderSensors(){
+  const cur=S.sensors||[],okv=S.sensorsOk||[],pin=["GPIO4","GPIO5"];
+  const none=a=>!a.length||a.every(x=>x.temp==null&&x.hum==null);
+  if(none(okv)&&(S.sensorOk||none(cur))){$("sensTbl").innerHTML='<tr><td colspan="3" class="muted">ยังไม่มีข้อมูลรายตัวจากบอร์ด</td></tr>';return}
+  const cell=(v,last,d)=>v!=null?(d?f1(v):Math.round(v)):`<span class="bad">อ่านไม่ได้</span>${last!=null?` <span class="muted">(${d?f1(last):Math.round(last)})</span>`:""}`;
+  const rows=[0,1].map(i=>{const c=cur[i]||{},o=okv[i]||{};return`<tr><td>DHT11 ตัวที่ ${i+1} <span class="muted">${pin[i]}</span></td><td>${cell(c.temp,o.temp,1)}</td><td>${cell(c.hum,o.hum,0)}</td></tr>`});
+  rows.push(`<tr><td><b>ค่าเฉลี่ย</b>${S.sensorOk?"":' <span class="muted">(ล่าสุดที่อ่านได้)</span>'}</td><td><b>${f1(S.temp)}</b></td><td><b>${S.hum==null?"-":Math.round(S.hum)}</b></td></tr>`);
+  $("sensTbl").innerHTML=rows.join("");
 }
 function renderAlerts(p,tState,hState){
   const a=[];
   if(!S.lastSeen)a.push(["warn","ยังไม่ได้รับข้อมูลจากบอร์ด ให้ตั้งค่า SERVER_URL และ DEVICE_TOKEN ในเฟิร์มแวร์"]);
   else if(!S.online)a.push(["bad","บอร์ดขาดการเชื่อมต่อ ให้ตรวจไฟเลี้ยงและ Wi-Fi ของบอร์ด"]);
   else{
-    if(!S.sensorOk)a.push(["bad","อ่านค่าเซนเซอร์ DHT11 ไม่ได้ ระบบปิดพัดลมเพื่อความปลอดภัย ให้ตรวจสายที่ GPIO4"]);
+    if(!S.sensorOk){const b=badSensors(),pins={1:"GPIO4",2:"GPIO5"};
+      a.push(["bad",`อ่านค่าเซนเซอร์ ${b.length?b.map(i=>`DHT11 ตัวที่ ${i} (${pins[i]})`).join(" และ "):"DHT11"} ไม่ได้ บอร์ดหยุดปรับพัดลมและเครื่องพ่นหมอก (คงสถานะเดิมไว้) ให้ตรวจสายเซนเซอร์`])}
+    else if(S.sensors?.length===2&&S.sensors.every(x=>x.temp!=null&&x.hum!=null)){const[x,y]=S.sensors;
+      if(Math.abs(x.temp-y.temp)>3||Math.abs(x.hum-y.hum)>15)a.push(["warn",`ค่าเซนเซอร์สองตัวต่างกันมาก (${f1(x.temp)}/${f1(y.temp)}°C, ${Math.round(x.hum)}/${Math.round(y.hum)}%) ตรวจตำแหน่งติดตั้งหรือเซนเซอร์อาจเสื่อม`])}
     if(S.temp!=null&&S.temp>=S.tempOn+3)a.push(["bad",`อุณหภูมิสูงมาก (${f1(S.temp)}°C) ควรพรางแสงหรือรดน้ำหลังคาเพิ่ม`]);
     else if(tState==="ร้อนเกินไป")a.push(["warn",`อุณหภูมิสูงกว่าที่${p.n}ต้องการ`]);
     if(tState==="เย็นเกินไป")a.push(["warn","อุณหภูมิต่ำกว่าที่เหมาะสม ควรลดการระบายอากาศ"]);
     if(hState==="แห้งเกินไป")a.push([S.hum<70?"bad":"warn",`ความชื้นต่ำ (${Math.round(S.hum)}%) ควรพ่นน้ำเป็นละอองหรือรดน้ำพื้นโรงเรือน`]);
     if(hState==="ชื้นเกินไป")a.push(["warn","ความชื้นสูงเกิน เสี่ยงเชื้อรา ควรเปิดระบายอากาศ"]);
-    if(!S.auto)a.push(["warn","อยู่ในโหมดสั่งเอง พัดลมจะไม่ทำงานตามอุณหภูมิ"]);
+    if(S.mist&&S.hum!=null&&S.hum>=95)a.push(["warn","เครื่องพ่นหมอกยังทำงานทั้งที่ความชื้นสูงมาก สถานะในบอร์ดอาจกลับด้าน ให้ปิดเครื่องพ่นหมอกด้วยมือแล้วรีสตาร์ทบอร์ด"]);
+    if(!S.auto)a.push(["warn","อยู่ในโหมดสั่งเอง พัดลมจะไม่ทำงานตามอุณหภูมิ และเครื่องพ่นหมอกจะไม่ทำงานอัตโนมัติ"]);
     if(!a.length)a.push(["ok","สภาพแวดล้อมปกติ ไม่มีสิ่งที่ต้องแก้ไข"]);
   }
   $("alerts").innerHTML=a.map(([c,m])=>`<div class="alert ${c}">${I(c==="ok"?"check":"warn")}<span>${m}</span></div>`).join("");
@@ -332,7 +370,11 @@ function renderTips(p){
   const t=[];
   if(S.tempOn>p.t[1]+1)t.push(`เกณฑ์เปิดพัดลม (${S.tempOn}°C) สูงกว่าที่${p.n}ทนได้ แนะนำให้ตั้งไว้ประมาณ ${p.t[1]}°C`);
   if(S.tempOff<p.t[0])t.push(`เกณฑ์ปิดพัดลม (${S.tempOff}°C) ต่ำเกินไป พัดลมอาจทำงานนานเกินจำเป็น`);
-  if(S.hum!=null&&S.hum<p.h[0])t.push("ความชื้นต่ำ: ระบบนี้ยังไม่มีปั๊มพ่นหมอก ควรรดน้ำพื้นและผนังวันละ 2–3 ครั้ง หรือเพิ่มรีเลย์ช่องที่ 2 ต่อปั๊มพ่นหมอก");
+  const mOn=S.mistOn??75,mOff=S.mistOff??85;
+  if(S.hum!=null&&S.hum<p.h[0])t.push(S.mist?"ความชื้นต่ำทั้งที่เครื่องพ่นหมอกทำงานอยู่ ตรวจน้ำในถังและหัวพ่น หรือรดน้ำพื้นเสริม":
+    `ความชื้นต่ำกว่าเป้าหมาย เครื่องพ่นหมอกจะเริ่มทำงานเมื่อความชื้น < ${mOn}% ระหว่างนี้รดน้ำพื้นและผนังเสริมได้`);
+  if(p.h[0]>mOn)t.push(`${p.n}ต้องการความชื้น ${p.h[0]}% ขึ้นไป แต่เครื่องพ่นหมอกเริ่มทำงานเมื่อ < ${mOn}% ความชื้นจึงอาจต่ำกว่าเป้าหมายได้ช่วงหนึ่ง`);
+  t.push("บอร์ดสั่งเครื่องพ่นหมอกโดยกดปุ่มสลับ และถือว่าเครื่องปิดอยู่ตอนเปิดบอร์ด ให้ปิดเครื่องพ่นหมอกด้วยมือก่อนเปิด ESP32 ทุกครั้ง");
   t.push("DHT11 คลาดเคลื่อนได้ ±2°C และ ±5%RH ถ้าต้องการความแม่นยำมากขึ้นให้เปลี่ยนเป็น DHT22 หรือ SHT31");
   t.push("ติดตั้งเซนเซอร์ในระดับเดียวกับก้อนเชื้อ ไม่ให้โดนแดดหรือน้ำโดยตรง");
   t.push("ระบายอากาศช่วงเช้าและเย็นเพื่อลด CO₂ ดอกเห็ดจะบานสวยและก้านไม่ยาว");
@@ -349,12 +391,13 @@ function renderChart(){
     {label:"ความชื้น (%)",data:d.map(x=>x.hum),borderColor:css("--h"),backgroundColor:css("--h"),yAxisID:"y1",tension:.3,pointRadius:0,borderWidth:2},
     {label:"เปิดพัดลม",data:d.map(()=>on),borderColor:css("--t"),borderDash:[6,4],borderWidth:1,pointRadius:0,yAxisID:"y"},
     {label:"ปิดพัดลม",data:d.map(()=>off),borderColor:css("--mute"),borderDash:[6,4],borderWidth:1,pointRadius:0,yAxisID:"y"},
-    {type:"bar",label:"พัดลมทำงาน",data:d.map(x=>x.fan||null),backgroundColor:css("--acc")+"33",yAxisID:"yf",barPercentage:1,categoryPercentage:1}];
+    {type:"bar",label:"พัดลมทำงาน",data:d.map(x=>x.fan||null),backgroundColor:css("--acc")+"33",yAxisID:"yf",barPercentage:1,categoryPercentage:1},
+    {type:"bar",label:"พ่นหมอกทำงาน",data:d.map(x=>x.mist||null),backgroundColor:css("--h")+"40",yAxisID:"ym",barPercentage:1,categoryPercentage:1}];
   const grid=css("--line"),tick=css("--mute");
   if(!chart){chart=new Chart($("chart"),{type:"line",data:{labels:lab,datasets:ds},options:{animation:false,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
     plugins:{legend:{labels:{color:tick,boxWidth:12,font:{family:"IBM Plex Sans Thai"}}},tooltip:{filter:i=>i.datasetIndex<2}},
     scales:{x:{ticks:{color:tick,maxTicksLimit:8},grid:{color:grid}},y:{position:"left",ticks:{color:css("--t")},grid:{color:grid},suggestedMin:22,suggestedMax:34},
-      y1:{position:"right",ticks:{color:css("--h")},grid:{display:false},suggestedMin:60,suggestedMax:100},yf:{display:false,min:0,max:1}}}})}
+      y1:{position:"right",ticks:{color:css("--h")},grid:{display:false},suggestedMin:60,suggestedMax:100},yf:{display:false,min:0,max:1},ym:{display:false,min:0,max:2}}}})}
   else{chart.data.labels=lab;chart.data.datasets.forEach((x,i)=>x.data=ds[i].data);chart.update("none")}
 }
 function renderSummary(){
@@ -363,12 +406,12 @@ function renderSummary(){
   if(!s.n){$("sumBody").innerHTML='<tr><td colspan="4" class="muted">ยังไม่มีข้อมูลในช่วงนี้</td></tr>';$("sumExtra").textContent="";return}
   $("sumBody").innerHTML=`<tr><td>อุณหภูมิ (°C)</td><td>${f1(s.tmin)}</td><td>${f1(s.tavg)}</td><td>${f1(s.tmax)}</td></tr><tr><td>ความชื้น (%)</td><td>${f1(s.hmin)}</td><td>${f1(s.havg)}</td><td>${f1(s.hmax)}</td></tr>`;
   const p=PROFILES[$("species").value],good=H.data.filter(x=>score(x.temp,x.hum,p)>=85).length;
-  $("sumExtra").textContent=`พัดลมทำงาน ${(s.fan*100).toFixed(0)}% ของเวลา · อยู่ในช่วงที่เหมาะกับ${p.n} ${H.data.length?(good/H.data.length*100).toFixed(0):0}% ของเวลา`;
+  $("sumExtra").textContent=`พัดลมทำงาน ${(s.fan*100).toFixed(0)}% ของเวลา${s.mist!=null?` · พ่นหมอกทำงาน ${(s.mist*100).toFixed(0)}% ของเวลา`:""} · อยู่ในช่วงที่เหมาะกับ${p.n} ${H.data.length?(good/H.data.length*100).toFixed(0):0}% ของเวลา`;
   $("csv").href="/api/export.csv?hours="+rangeH;
 }
 function renderTable(){
   const r=[...H.data].reverse();
-  $("tbl").innerHTML=r.length?r.map(x=>`<tr><td>${fmtDT(new Date(x.ts))}</td><td>${f1(x.temp)}</td><td>${x.hum==null?"-":Math.round(x.hum)}</td><td>${Math.round((x.fan||0)*100)}%</td></tr>`).join(""):'<tr><td colspan="4" class="muted">ยังไม่มีข้อมูล</td></tr>';
+  $("tbl").innerHTML=r.length?r.map(x=>`<tr><td>${fmtDT(new Date(x.ts))}</td><td>${f1(x.temp)}</td><td>${x.hum==null?"-":Math.round(x.hum)}</td><td>${Math.round((x.fan||0)*100)}%</td><td>${x.mist==null?"-":Math.round(x.mist*100)+"%"}</td></tr>`).join(""):'<tr><td colspan="5" class="muted">ยังไม่มีข้อมูล</td></tr>';
 }
 
 async function control(body){
@@ -388,7 +431,7 @@ $("saveCfg").onclick=async()=>{const on=+$("cfgOn").value,off=+$("cfgOff").value
   if(!(off<on)){$("cfgMsg").textContent="ค่าปิดต้องน้อยกว่าค่าเปิด";return}
   if(await control({tempOn:on,tempOff:off})){$("cfgMsg").textContent=demo?`(จำลอง ไม่ส่งถึงบอร์ด) เปิด ${on}°C / ปิด ${off}°C`:`บันทึกแล้ว: เปิด ${on}°C / ปิด ${off}°C บอร์ดจะได้รับค่าใหม่ภายใน 10 วินาที`;loadHistory()}};
 $("csv").addEventListener("click",e=>{if(!demo)return;e.preventDefault();
-  const rows=[["timestamp","temperature_c","humidity_pct","fan"],...DHIST.filter(x=>x.ts>=Date.now()-rangeH*3600e3).map(x=>[new Date(x.ts).toISOString(),x.temp,x.hum,x.fan])];
+  const rows=[["timestamp","temperature_c","humidity_pct","fan","mist"],...DHIST.filter(x=>x.ts>=Date.now()-rangeH*3600e3).map(x=>[new Date(x.ts).toISOString(),x.temp,x.hum,x.fan,x.mist])];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"}));a.download="nong_spore_DEMO.csv";a.click()});
 $("species").onchange=()=>{if(!demo)control({species:$("species").value});render();renderSummary()};
 $("clrLog").onclick=async()=>{if(!confirm("ล้างบันทึกเหตุการณ์ทั้งหมด?"))return;if(demo){DEV=[];loadEvents();return}await api("/api/events",{method:"DELETE",body:"{}"}).catch(x=>alert(x.message));loadEvents()};
@@ -412,7 +455,7 @@ function chatRender(busy=false){
 }
 function chatContext(){
   const p=PROFILES[$("species").value],s=S||{};
-  return{demo,online:s.online,sensorOk:s.sensorOk,temp:s.temp,hum:s.hum,fan:s.fan,auto:s.auto,tempOn:s.tempOn,tempOff:s.tempOff,
+  return{demo,online:s.online,sensorOk:s.sensorOk,temp:s.temp,hum:s.hum,sensors:s.sensors,fan:s.fan,mist:s.mist,mistOn:s.mistOn,mistOff:s.mistOff,auto:s.auto,tempOn:s.tempOn,tempOff:s.tempOff,
     species:p.n,fanOnSec:s.fanOnSec,score:score(s.temp,s.hum,p),rangeHours:rangeH,summary:H.summary,
     alerts:[...document.querySelectorAll("#alerts .alert span")].map(e=>e.textContent)};
 }
