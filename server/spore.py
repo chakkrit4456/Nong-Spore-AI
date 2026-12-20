@@ -74,9 +74,25 @@ def local_reply(messages, ctx):
 
 
 @functools.lru_cache(maxsize=32)
-def synthesize(text, voice):
+def child_voice(mp3, factor=1.35):
+    """ทำเสียงให้เป็นเด็ก: ยกระดับเสียงและโทนเสียง (formant) ขึ้นโดยคงความเร็วพูดเดิม ใช้ ffmpeg (ฟรี)
+    ถ้าเครื่องไม่มี ffmpeg จะคืนเสียงเดิม"""
+    import shutil, subprocess
+    ff = shutil.which("ffmpeg")
+    if not ff or not mp3:
+        return mp3
+    try:
+        out = subprocess.run([ff, "-v", "error", "-f", "mp3", "-i", "pipe:0", "-af",
+                              f"asetrate={int(24000 * factor)},aresample=24000,atempo={1 / factor:.4f}",
+                              "-f", "mp3", "-b:a", "64k", "pipe:1"], input=mp3, capture_output=True, timeout=15)
+        return out.stdout if out.returncode == 0 and out.stdout else mp3
+    except Exception:  # noqa: BLE001
+        return mp3
+
+
+def synthesize(text, voice, pitch="+0Hz", rate="+0%"):
     import edge_tts
     async def render():
-        stream = edge_tts.Communicate(text, voice, connect_timeout=5, receive_timeout=12)
+        stream = edge_tts.Communicate(text, voice, pitch=pitch, rate=rate, connect_timeout=5, receive_timeout=12)
         return b"".join([part["data"] async for part in stream.stream() if part["type"] == "audio"])
     return asyncio.run(asyncio.wait_for(render(), timeout=18))

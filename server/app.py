@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 import re
 
 import pymysql
-from spore import in_scope, REFUSE, local_reply, synthesize
+from spore import in_scope, REFUSE, local_reply, synthesize, child_voice
 from flask import Flask, Response, abort, g, jsonify, redirect, request, send_from_directory, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -406,12 +406,19 @@ def speech():
     d = request.get_json(silent=True)
     if not isinstance(d, dict) or not isinstance(d.get("text"), str) or not 0 < len(d["text"].strip()) <= 3000:
         return jsonify(error="ข้อความไม่ถูกต้อง"), 400
-    voices = ["th-TH-NiwatNeural", "th-TH-PremwadeeNeural"]
-    if d.get("voice") == "prem":
-        voices.reverse()
-    for voice in voices:
+    # เสียงไทยฟรีจาก Microsoft Edge (edge-tts ไม่ต้องใช้ API key)
+    # "spore" (ค่าเริ่มต้น) = เสียงเด็กผู้ชายของน้องสปอร์ ~250 Hz:
+    #   นิวัฒน์ยกเสียงสูงสุดที่บริการยอม แล้วให้ ffmpeg ยกเสียงและโทนขึ้นอีก 35% (เปรมวดียกเสียงเป็นตัวสำรอง)
+    # (เสียง, pitch, rate, ทำเป็นเสียงเด็กด้วย ffmpeg)
+    voices = {
+        "niwat": [("th-TH-NiwatNeural", "+0Hz", "+0%", False), ("th-TH-PremwadeeNeural", "+0Hz", "+0%", False)],
+        "prem": [("th-TH-PremwadeeNeural", "+0Hz", "+0%", False), ("th-TH-NiwatNeural", "+0Hz", "+0%", False)],
+    }.get(d.get("voice"), [("th-TH-NiwatNeural", "+80Hz", "+6%", True), ("th-TH-PremwadeeNeural", "+60Hz", "+6%", False)])
+    for voice, pitch, rate, kid in voices:
         try:
-            audio = synthesize(d["text"].strip(), voice)
+            audio = synthesize(d["text"].strip(), voice, pitch, rate)
+            if kid:
+                audio = child_voice(audio)
             if audio:
                 return Response(audio, mimetype="audio/mpeg",
                                 headers={"Cache-Control":"no-store", "X-Voice":voice})

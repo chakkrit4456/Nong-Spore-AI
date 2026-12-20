@@ -74,7 +74,7 @@ c_step "ติดตั้งแพ็กเกจ"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get install -y -q mariadb-server python3 python3-flask python3-pymysql python3-cryptography \
-  python3-venv gunicorn nginx openssl curl ca-certificates
+  python3-venv gunicorn nginx openssl curl ca-certificates ffmpeg
 systemctl enable --now mariadb
 c_ok "ติดตั้งแพ็กเกจแล้ว"
 

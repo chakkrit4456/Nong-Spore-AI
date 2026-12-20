@@ -518,12 +518,12 @@ const vcfg={get auto(){return store.get("ns_tts","1")==="1"},get loop(){return s
 function loadVoices(){
   thVoices=(TTS?speechSynthesis.getVoices():[]).filter(v=>/^th/i.test(v.lang)||/thai|ไทย/i.test(v.name));
   thVoices.sort((a,b)=>{const r=v=>{const i=VPREF.findIndex(x=>x.test(v.name));return i<0?99:i};return r(a)-r(b)});
-  $("vSel").replaceChildren(new Option("นิวัฒน์ · ออนไลน์","niwat"),new Option("เปรมวดี · ออนไลน์","prem"),...thVoices.map(v=>new Option(v.name,v.name)));
-  $("vSel").value=store.get("ns_voice","niwat");
-  if(!$("vSel").value)$("vSel").value="niwat";
+  $("vSel").replaceChildren(new Option("น้องสปอร์ · เสียงเด็ก (แนะนำ)","spore"),new Option("นิวัฒน์ · เสียงผู้ใหญ่ชาย","niwat"),new Option("เปรมวดี · เสียงผู้ใหญ่หญิง","prem"),...thVoices.map(v=>new Option(v.name,v.name)));
+  $("vSel").value=store.get("ns_voice2","spore");
+  if(!$("vSel").value)$("vSel").value="spore";
   $("vNote").textContent="เสียงออนไลน์ส่งข้อความที่จะอ่านไปยัง Microsoft";
 }
-function pickVoice(){const n=store.get("ns_voice","");return thVoices.find(v=>v.name===n)||thVoices[0]||null}
+function pickVoice(){const n=store.get("ns_voice2","");return thVoices.find(v=>v.name===n)||thVoices[0]||null}
 function sayText(s){
   return s.replace(/(\d)\s*[-–]\s*(?=\d)/g,"$1 ถึง ").replace(/(\d)\.0(?=°|%)/g,"$1").replace(/\*\*/g,"").replace(/[#*_`>|]/g," ").replace(/^\s*(?:[-•]|\d+[.)](?!\d))\s*/gm,"")
     .replace(/(\d)\s*°C/g,"$1 องศาเซลเซียส").replace(/°C/g," องศา").replace(/(\d)\s*%(RH)?/g,"$1 เปอร์เซ็นต์")
@@ -558,12 +558,12 @@ async function speak(text,after){
       if(tok!==speakToken)return;
       if(!parts.length){done();return}
       const u=new SpeechSynthesisUtterance(parts.shift());
-      u.lang="th-TH";u.voice=v;u.rate=vcfg.rate;u.pitch=1;
+      u.lang="th-TH";u.voice=v;u.rate=vcfg.rate;u.pitch=voice==="spore"?1.6:1;
       u.onstart=start;u.onend=next;u.onerror=fail;speechSynthesis.speak(u);
     }
     next();
   }
-  if(!["niwat","prem"].includes(voice)){browserVoice();return}
+  if(!["spore","niwat","prem"].includes(voice)){browserVoice();return}
   voiceRequest=new AbortController();
   try{
     const res=await fetch("/api/speech",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:clean,voice}),signal:voiceRequest.signal});
@@ -645,7 +645,7 @@ $("chatClose").onclick=closeChat;
 $("chatClear").onclick=()=>{stopSpeak();CHAT=[];ss.set("ns_chat","[]");chatRender()};
 $("chatMute").onclick=()=>{store.set("ns_tts",vcfg.auto?"0":"1");if(!vcfg.auto)stopSpeak();syncVoiceUI()};
 $("chatGear").onclick=()=>{$("chatCfg").classList.toggle("open");$("chatGear").classList.toggle("on")};
-$("vSel").onchange=()=>store.set("ns_voice",$("vSel").value);
+$("vSel").onchange=()=>store.set("ns_voice2",$("vSel").value);
 $("vRate").oninput=()=>{store.set("ns_rate",$("vRate").value);syncVoiceUI()};
 $("vAuto").onchange=()=>{store.set("ns_tts",$("vAuto").checked?"1":"0");if(!vcfg.auto)stopSpeak();syncVoiceUI()};
 $("vLoop").onchange=()=>store.set("ns_loop",$("vLoop").checked?"1":"0");
