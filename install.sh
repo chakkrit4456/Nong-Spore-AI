@@ -74,7 +74,7 @@ c_step "ติดตั้งแพ็กเกจ"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get install -y -q mariadb-server python3 python3-flask python3-pymysql python3-cryptography \
-  gunicorn nginx openssl curl ca-certificates
+  python3-venv gunicorn nginx openssl curl ca-certificates
 systemctl enable --now mariadb
 c_ok "ติดตั้งแพ็กเกจแล้ว"
 
@@ -144,7 +144,9 @@ c_ok "ฐานข้อมูล $DB_NAME พร้อม"
 c_step "คัดลอกไฟล์แอปไปที่ $APP_DIR"
 mkdir -p "$APP_DIR/static/vendor"
 rm -rf "$APP_DIR/static/img"   # แกลเลอรีรูปถูกถอดออกจากหน้าเว็บแล้ว
-cp "$SRC/server/app.py" "$APP_DIR/"
+cp "$SRC/server/app.py" "$SRC/server/spore.py" "$APP_DIR/"
+python3 -m venv --system-site-packages "$APP_DIR/venv"
+"$APP_DIR/venv/bin/python" -m pip install 'edge-tts>=7.2,<8'
 cp -r "$SRC/server/static/." "$APP_DIR/static/"
 if [[ ! -s "$APP_DIR/static/vendor/chart.umd.min.js" ]]; then
   curl -fsSL "$CHARTJS_URL" -o "$APP_DIR/static/vendor/chart.umd.min.js" \
@@ -183,7 +185,7 @@ User=$SVC_USER
 Group=$SVC_USER
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$ENV_FILE
-ExecStart=/usr/bin/gunicorn --workers 3 --timeout 90 --bind 127.0.0.1:8000 --access-logfile - app:app
+ExecStart=$APP_DIR/venv/bin/python -m gunicorn --workers 3 --timeout 90 --bind 127.0.0.1:8000 --access-logfile - app:app
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
