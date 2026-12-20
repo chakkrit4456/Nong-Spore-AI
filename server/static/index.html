@@ -13,7 +13,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111611;--card:#1a211b;--ink:#e6ede4;--mute:#97a393;--line:#2b352c;--acc:#5fc287;--acc2:#1f3426;--t:#f08a55;--h:#61a3ee}}
 :root[data-theme="dark"]{--bg:#111611;--card:#1a211b;--ink:#e6ede4;--mute:#97a393;--line:#2b352c;--acc:#5fc287;--acc2:#1f3426;--t:#f08a55;--h:#61a3ee}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif;font-size:15px}
+body{margin:0;background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 60%),radial-gradient(900px 400px at -10% 10%,color-mix(in srgb,var(--h) 8%,transparent),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif;font-size:15px}
 .i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 .i.lg{width:22px;height:22px}
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -32,7 +32,7 @@ button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line
 button.sm{padding:3px 9px;font-weight:400;font-size:13px}
 button:disabled{opacity:.45;cursor:not-allowed}
 main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;grid-column:span 12;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.12);transition:transform .2s,box-shadow .2s;padding:16px;grid-column:span 12;min-width:0}
 .card h3{margin:0 0 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .card h3>span:first-child{display:inline-flex;gap:8px;align-items:center}
 .card h3 .i{color:var(--acc)}
@@ -63,24 +63,76 @@ ul.list .i{color:var(--acc);margin-top:2px}ul.list .err .i{color:var(--bad)}
 .alert.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:var(--ok)}.alert.ok .i{color:var(--ok)}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500}
 .muted{color:var(--mute);font-size:13px}
-#chatFab{position:fixed;right:20px;bottom:20px;z-index:30;width:58px;height:58px;border-radius:50%;padding:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-#chatFab .i{width:26px;height:26px}
-#chatBox{position:fixed;right:20px;bottom:90px;z-index:31;width:370px;max-width:calc(100vw - 32px);height:min(560px,calc(100vh - 120px));display:none;flex-direction:column;
-  background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);overflow:hidden}
-#chatBox.open{display:flex}
-@media(max-width:560px){#chatBox{right:0;bottom:0;width:100vw;max-width:100vw;height:100dvh;border-radius:0}#chatBox.open~#chatFab{display:none}}
-.chat-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--acc);color:#fff}
-.chat-h b{flex:1;font-size:15px}.chat-h small{display:block;font-weight:400;opacity:.85;font-size:12px}
-.chat-h button{background:transparent;padding:4px;color:#fff}
-.chat-m{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.55;word-wrap:break-word}
+/* ---- มาสคอต ---- */
+.mascot{display:block;overflow:visible}
+.mascot .m-all{transform-box:view-box;transform-origin:60px 150px;animation:m-float 3.4s ease-in-out infinite}
+.mascot .m-head{transform-box:view-box;transform-origin:60px 86px}
+.mascot .m-eyes{transform-box:view-box;transform-origin:60px 70px;animation:m-blink 4.6s infinite}
+.mascot .m-arm-r{transform-box:view-box;transform-origin:84px 92px}
+.mascot .m-talk{display:none;transform-box:view-box;transform-origin:60px 81px}
+.mascot .m-ring{opacity:0;transform-box:view-box;transform-origin:60px 80px}
+.mascot.wave .m-arm-r{animation:m-wave .45s ease-in-out 6 alternate}
+.mascot.talking .m-smile{display:none}.mascot.talking .m-talk{display:block;animation:m-mouth .18s ease-in-out infinite alternate}
+.mascot.talking .m-head{animation:m-nod .5s ease-in-out infinite alternate}
+.mascot.thinking .m-head{animation:m-tilt 1.1s ease-in-out infinite alternate}
+.mascot.listening .m-ring{animation:m-ring 1.3s ease-out infinite}
+.mascot.listening .m-head{transform:rotate(-6deg)}
+@keyframes m-float{50%{transform:translateY(-5px)}}
+@keyframes m-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes m-wave{from{transform:rotate(-14deg)}to{transform:rotate(22deg)}}
+@keyframes m-mouth{from{transform:scaleY(.25)}to{transform:scaleY(1.15)}}
+@keyframes m-nod{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-1px)}}
+@keyframes m-tilt{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes m-ring{from{opacity:.7;transform:scale(.7)}to{opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.mascot *{animation:none!important}}
+#chatFab{position:fixed;right:14px;bottom:10px;z-index:30;width:92px;height:112px;padding:0;background:transparent;border-radius:20px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.28))}
+#chatFab .mascot{width:100%;height:100%}
+#chatFab:hover .mascot .m-arm-r{animation:m-wave .45s ease-in-out infinite alternate}
+#chatFab .badge{position:absolute;top:2px;left:-4px;background:var(--acc);color:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#mBubble{position:fixed;right:112px;bottom:64px;z-index:30;max-width:260px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px 16px 4px 16px;
+  padding:10px 30px 10px 12px;font-size:14px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.18);display:none;cursor:pointer}
+#mBubble.show{display:block;animation:pop .25s ease-out}
+#mBubble button{position:absolute;top:4px;right:4px;background:transparent;color:var(--mute);padding:2px}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+#chatBox{position:fixed;right:20px;bottom:20px;z-index:31;width:390px;max-width:calc(100vw - 32px);height:min(620px,calc(100vh - 40px));display:none;flex-direction:column;
+  background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.3);overflow:hidden}
+#chatBox.open{display:flex;animation:pop .2s ease-out}
+#chatBox.open~#chatFab,#chatBox.open~#mBubble{display:none}
+@media(max-width:560px){#chatBox{right:0;bottom:0;width:100vw;max-width:100vw;height:100dvh;border-radius:0}#mBubble{right:100px;max-width:calc(100vw - 120px)}}
+.chat-h{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;background:linear-gradient(135deg,#2f7d4f,#3fa36a);color:#fff}
+.chat-h .mascot{width:56px;height:66px;flex:none;margin:-2px 0 -10px}
+.chat-h b{flex:1;font-size:16px}.chat-h small{display:block;font-weight:400;opacity:.9;font-size:12px}
+.chat-h button{background:rgba(255,255,255,.12);padding:6px;color:#fff;border-radius:10px}
+.chat-h button.on{background:rgba(255,255,255,.32)}
+.chat-cfg{display:none;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);font-size:13px}
+.chat-cfg.open{display:block}.chat-cfg .row{margin:6px 0}.chat-cfg .row label{min-width:96px}.chat-cfg select{flex:1;min-width:0}
+.chat-cfg input[type=range]{flex:1}.chat-cfg .chk{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+.chat-m{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--acc) 7%,transparent),transparent 40%)}
+.msg{max-width:85%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.6;word-wrap:break-word;position:relative}
 .msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
 .msg.a{align-self:flex-start;background:var(--acc2);border-bottom-left-radius:4px}
+.msg.a .say{display:inline-flex;margin:4px 0 0;background:transparent;color:var(--acc);padding:2px 6px;font-size:12px;font-weight:500;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:99px}
 .msg.e{align-self:center;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-size:13px}
+.msg.live{align-self:flex-end;background:transparent;border:1px dashed var(--acc);color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{background:transparent;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:400}
-.chat-f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
-.chat-f textarea{flex:1;resize:none;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-height:110px}
-.chat-f button{padding:0 12px}
+.chat-f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
+.chat-f textarea{flex:1;resize:none;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;max-height:110px}
+.chat-f button{padding:0;width:42px;height:42px;border-radius:12px;flex:none}
+#chatMic.on{background:var(--bad);animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--bad) 25%,transparent)}}
+.chat-st{font-size:12px;color:var(--mute);padding:0 12px 8px;min-height:8px}.chat-f button{padding:0 12px}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 14px 30px -14px rgba(0,0,0,.25)}
+header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,transparent)!important}
+header h1 .logo{background:linear-gradient(135deg,#2f7d4f,#5fc287)!important;box-shadow:0 4px 12px -4px #2f7d4f}
+.kpi .lbl .i{color:var(--acc)}
+.hero{grid-column:1/-1;display:flex;gap:22px;align-items:center;padding:18px 22px;overflow:hidden;position:relative;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 16%,var(--card)) 0%,var(--card) 55%,color-mix(in srgb,var(--h) 10%,var(--card)) 100%)}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.hero img{width:132px;height:140px;object-fit:cover;object-position:center 15%;border-radius:22px;flex:none;border:3px solid var(--card);box-shadow:0 10px 24px -10px rgba(0,0,0,.4);animation:m-float 3.4s ease-in-out infinite;cursor:pointer}
+.hero h2{margin:0 0 4px;font-size:22px}.hero p{margin:0 0 12px;color:var(--mute);line-height:1.6;max-width:720px}
+.hero .acts{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.hero .tag{display:inline-block;font-size:12px;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;margin-bottom:6px}
+@media(max-width:600px){.hero{flex-direction:column;text-align:center}.hero .acts{justify-content:center}.hero img{width:110px;height:118px}}
 </style>
 </head>
 <body>
@@ -115,6 +167,10 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
   <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
   <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/></symbol>
   <symbol id="i-mist" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 19v1M8 14v1M16 19v1M16 14v1M12 21v1M12 16v1"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
 </svg>
 <script>const I=(n,c="")=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;</script>
@@ -129,6 +185,19 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 </header>
 
 <main>
+  <section class="card hero">
+    <img src="/img/mascot.webp" alt="น้องสปอร์ มาสคอตของ Nong Spore AI" id="heroImg" title="แตะเพื่อคุยกับน้องสปอร์">
+    <div style="position:relative;z-index:1;min-width:0">
+      <span class="tag">ผู้ช่วย AI ประจำโรงเรือน</span>
+      <h2>สวัสดีครับ ผมน้องสปอร์</h2>
+      <p id="heroMsg">กำลังตรวจดูโรงเรือนให้อยู่ครับ...</p>
+      <div class="acts">
+        <button id="heroChat"><svg class="i"><use href="#i-chat"/></svg>คุยกับน้องสปอร์</button>
+        <button class="ghost" id="heroTalk"><svg class="i"><use href="#i-mic"/></svg>พูดกับน้องสปอร์</button>
+        <button class="ghost" id="heroSay"><svg class="i"><use href="#i-vol"/></svg>ฟังสรุปสถานะ</button>
+      </div>
+    </div>
+  </section>
   <div class="kpis">
   <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-temp"/></svg>อุณหภูมิเฉลี่ย</div><div class="val" id="kT">--<small>°C</small></div><div class="sub" id="kTs">-</div><div class="bar"><i id="bT"></i></div></section>
   <section class="card kpi"><div class="lbl"><svg class="i"><use href="#i-drop"/></svg>ความชื้นเฉลี่ย</div><div class="val" id="kH">--<small>%</small></div><div class="sub" id="kHs">-</div><div class="bar"><i id="bH"></i></div></section>
@@ -190,15 +259,28 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 
 </main>
 
-<div id="chatBox" role="dialog" aria-label="ผู้ช่วย AI">
-  <div class="chat-h"><svg class="i lg"><use href="#i-bot"/></svg><b>น้องสปอร์<small>ผู้ช่วย AI เรื่องโรงเรือนเห็ด</small></b>
+<div id="chatBox" role="dialog" aria-label="คุยกับน้องสปอร์">
+  <div class="chat-h"><span id="mHead"></span><b>น้องสปอร์<small id="chatSub">ผู้ช่วย AI เรื่องโรงเรือนเห็ด</small></b>
+    <button id="chatMute" title="เปิด/ปิดเสียงพูด" aria-label="เปิด/ปิดเสียงพูด"><svg class="i"><use href="#i-vol"/></svg></button>
+    <button id="chatGear" title="ตั้งค่าเสียง" aria-label="ตั้งค่าเสียง"><svg class="i"><use href="#i-gear"/></svg></button>
     <button id="chatClear" title="เริ่มแชทใหม่" aria-label="เริ่มแชทใหม่"><svg class="i"><use href="#i-trash"/></svg></button>
     <button id="chatClose" title="ปิด" aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="chat-cfg" id="chatCfg">
+    <div class="row"><label for="vSel">เสียงพูด</label><select id="vSel"></select></div>
+    <div class="row"><label for="vRate">ความเร็ว</label><input type="range" id="vRate" min="0.7" max="1.4" step="0.05"><span id="vRateTxt"></span></div>
+    <label class="chk"><input type="checkbox" id="vAuto"> อ่านคำตอบออกเสียงทุกครั้ง</label>
+    <label class="chk"><input type="checkbox" id="vLoop"> สนทนาต่อเนื่อง (พูดจบแล้วฟังต่อเอง)</label>
+    <div class="row"><button type="button" class="ghost sm" id="vTest"><svg class="i"><use href="#i-vol"/></svg>ทดสอบเสียง</button><span class="muted" id="vNote"></span></div>
+  </div>
   <div class="chat-m" id="chatMsgs"></div>
-  <form class="chat-f" id="chatForm"><textarea id="chatIn" rows="1" maxlength="1000" placeholder="ถามเรื่องโรงเรือน เห็ด หรือการใช้งานระบบ..."></textarea>
+  <form class="chat-f" id="chatForm">
+    <button type="button" id="chatMic" title="กดแล้วพูด" aria-label="พูดกับน้องสปอร์"><svg class="i"><use href="#i-mic"/></svg></button>
+    <textarea id="chatIn" rows="1" maxlength="1000" placeholder="พิมพ์ หรือกดไมค์แล้วพูดได้เลย..."></textarea>
     <button id="chatSend" aria-label="ส่ง"><svg class="i"><use href="#i-send"/></svg></button></form>
+  <div class="chat-st" id="chatSt"></div>
 </div>
-<button id="chatFab" title="คุยกับผู้ช่วย AI" aria-label="คุยกับผู้ช่วย AI"><svg class="i"><use href="#i-chat"/></svg></button>
+<div id="mBubble" role="status"><span id="mBubbleTxt"></span><button id="mBubbleX" aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button></div>
+<button id="chatFab" title="คุยกับน้องสปอร์" aria-label="คุยกับน้องสปอร์"></button>
 
 <script>
 const PROFILES={
@@ -347,7 +429,7 @@ function renderSensors(){
 }
 function renderAlerts(p,tState,hState){
   const a=[];
-  if(!S.lastSeen)a.push(["warn","ยังไม่ได้รับข้อมูลจากบอร์ด ให้ตั้งค่า SERVER_URL และ DEVICE_TOKEN ในเฟิร์มแวร์"]);
+  if(!S.lastSeen)a.push(["warn",`ยังไม่เคยได้รับข้อมูลจากบอร์ด ESP32 ให้ตั้งค่าใน spore.ino: SERVER_URL = "${location.origin}/api/ingest" และ DEVICE_TOKEN ให้ตรงกับค่าในไฟล์ /root/nong-spore-ai-credentials.txt บนเซิร์ฟเวอร์ แล้วอัปโหลดลงบอร์ด`]);
   else if(!S.online)a.push(["bad","บอร์ดขาดการเชื่อมต่อ ให้ตรวจไฟเลี้ยงและ Wi-Fi ของบอร์ด"]);
   else{
     if(!S.sensorOk){const b=badSensors(),pins={1:"GPIO4",2:"GPIO5"};
@@ -363,6 +445,7 @@ function renderAlerts(p,tState,hState){
     if(!S.auto)a.push(["warn","อยู่ในโหมดสั่งเอง พัดลมจะไม่ทำงานตามอุณหภูมิ และเครื่องพ่นหมอกจะไม่ทำงานอัตโนมัติ"]);
     if(!a.length)a.push(["ok","สภาพแวดล้อมปกติ ไม่มีสิ่งที่ต้องแก้ไข"]);
   }
+  heroUpdate(a);
   $("alerts").innerHTML=a.map(([c,m])=>`<div class="alert ${c}">${I(c==="ok"?"check":"warn")}<span>${m}</span></div>`).join("");
 }
 function renderTips(p){
@@ -440,39 +523,179 @@ document.querySelectorAll("#rangeSeg button").forEach(b=>{b.classList.toggle("on
 $("btnTheme").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
   const n=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=n;store.set("ns_theme",n);if(chart){chart.destroy();chart=null}renderChart()};
 
-/* ---------- ผู้ช่วย AI ---------- */
+/* ---------- มาสคอตน้องสปอร์ (วาดด้วย SVG ขยับได้) ---------- */
+function mascotSVG(){return `<svg class="mascot" viewBox="0 0 120 150" aria-hidden="true"><g class="m-all">
+  <circle class="m-ring" cx="60" cy="80" r="56" fill="none" stroke="#5fc287" stroke-width="4"/>
+  <ellipse cx="60" cy="146" rx="34" ry="4" fill="#000" opacity=".12"/>
+  <path d="M40 112h40v22a5 5 0 0 1-5 5h-9l-6-9-6 9h-9a5 5 0 0 1-5-5z" fill="#2f9b4f" stroke="#1d6634" stroke-width="2"/>
+  <ellipse cx="46" cy="141" rx="12" ry="6.5" fill="#fff" stroke="#6b5440" stroke-width="2"/><ellipse cx="74" cy="141" rx="12" ry="6.5" fill="#fff" stroke="#6b5440" stroke-width="2"/>
+  <path d="M38 141h16M66 141h16" stroke="#2f9b4f" stroke-width="2"/>
+  <rect x="37" y="88" width="46" height="30" rx="13" fill="#fff" stroke="#6b5440" stroke-width="2"/>
+  <path d="M45 96h30v20H45z" fill="#2f9b4f" stroke="#1d6634" stroke-width="2"/>
+  <path d="M45 97 41 89M75 97l4-8" stroke="#1d6634" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="47.5" cy="100" r="2.2" fill="#f2c94c"/><circle cx="72.5" cy="100" r="2.2" fill="#f2c94c"/>
+  <path d="M60 103c5-1 8 2 8 7-5 1-8-2-8-7z" fill="#c9edd4"/>
+  <g class="m-arm-l"><path d="M38 96c-7 4-11 9-12 15" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M38 96c-7 4-11 9-12 15" stroke="#6b5440" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".35"/>
+    <circle cx="25.5" cy="113" r="6.5" fill="#fff" stroke="#6b5440" stroke-width="2"/></g>
+  <g class="m-arm-r"><path d="M82 95c6-3 11-9 13-16" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <circle cx="96" cy="76" r="6.5" fill="#fff" stroke="#6b5440" stroke-width="2"/><path d="M96 70v-4" stroke="#6b5440" stroke-width="2" stroke-linecap="round"/></g>
+  <g class="m-head">
+    <ellipse cx="60" cy="72" rx="25" ry="20" fill="#fdebd9" stroke="#8a6a4e" stroke-width="2"/>
+    <path d="M8 54C4 32 28 12 60 12s58 20 52 42c-6 5-12 1-18 5-8-6-15 1-24-1-9 2-16-5-25 1-8-4-15 0-22-4-6 3-11 1-15-1z" fill="#f2dcc0" stroke="#8a6a4e" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M22 50c8-10 22-16 38-16s30 6 38 16M32 52c6-7 16-11 28-11s22 4 28 11" fill="none" stroke="#d9b994" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M58 13c-6-8-15-8-19-3 6 5 13 6 19 3z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.5"/>
+    <path d="M61 13c5-9 14-10 19-5-5 6-12 7-19 5z" fill="#66bb6a" stroke="#2e7d32" stroke-width="1.5"/>
+    <g class="m-eyes"><circle cx="50" cy="70" r="5.6" fill="#5a3417"/><circle cx="70" cy="70" r="5.6" fill="#5a3417"/>
+      <circle cx="51.8" cy="68" r="2" fill="#fff"/><circle cx="71.8" cy="68" r="2" fill="#fff"/><circle cx="48.6" cy="72" r=".9" fill="#fff"/><circle cx="68.6" cy="72" r=".9" fill="#fff"/></g>
+    <path d="M44 61q6-4 11 0M65 61q5-4 11 0" fill="none" stroke="#7a4a26" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="42" cy="79" rx="5" ry="3" fill="#f59a9a" opacity=".55"/><ellipse cx="78" cy="79" rx="5" ry="3" fill="#f59a9a" opacity=".55"/>
+    <path class="m-smile" d="M53 79q7 8 14 0q-7 3-14 0z" fill="#b5413a" stroke="#7a2b22" stroke-width="1.4" stroke-linejoin="round"/>
+    <g class="m-talk"><ellipse cx="60" cy="81" rx="5.5" ry="4.5" fill="#b5413a" stroke="#7a2b22" stroke-width="1.4"/><ellipse cx="60" cy="83.3" rx="3" ry="1.6" fill="#f48a8a"/></g>
+  </g></g></svg>`}
+$("chatFab").innerHTML=mascotSVG()+'<span class="badge">คุยกัน</span>';
+$("mHead").innerHTML=mascotSVG();
+function mascot(state,on){document.querySelectorAll(".mascot").forEach(m=>m.classList.toggle(state,on))}
+function mascotWave(){mascot("wave",false);void document.body.offsetWidth;mascot("wave",true);setTimeout(()=>mascot("wave",false),2800)}
+let bubbleTimer;
+function bubble(text,ms=9000){if($("chatBox").classList.contains("open"))return;$("mBubbleTxt").textContent=text;$("mBubble").classList.add("show");mascotWave();
+  clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>$("mBubble").classList.remove("show"),ms)}
+$("mBubbleX").onclick=e=>{e.stopPropagation();$("mBubble").classList.remove("show")};
+$("mBubble").onclick=()=>{$("mBubble").classList.remove("show");openChat()};
+
+/* ---------- สรุปสถานะให้มาสคอตพูด ---------- */
+let heroText="",lastAlertKey="",greeted=false;
+function heroUpdate(alerts){
+  if(!S)return;
+  const top=alerts[0]||["ok",""],p=PROFILES[$("species").value];
+  const env=S.temp!=null?`ตอนนี้ในโรงเรือนอุณหภูมิ ${f1(S.temp)}°C ความชื้น ${Math.round(S.hum)}% `+
+    `พัดลม${S.online?(S.fan?"กำลังทำงาน":"หยุดอยู่"):"ไม่ทราบสถานะ"}${S.mist!=null&&S.online?` เครื่องพ่นหมอก${S.mist?"กำลังพ่นอยู่":"หยุดอยู่"}`:""}`:"ยังไม่มีค่าจากเซนเซอร์";
+  heroText=`${env} สำหรับ${p.n} ${top[0]==="ok"?"สภาพแวดล้อมปกติดีครับ":top[1]}`;
+  $("heroMsg").textContent=heroText;
+  const key=alerts.map(x=>x[0]+x[1]).join("|");
+  if(!greeted){greeted=true;setTimeout(()=>bubble(top[0]==="ok"?"สวัสดีครับ! โรงเรือนปกติดี แตะผมเพื่อคุยหรือพูดกับผมได้เลยครับ":`สวัสดีครับ! ${top[1]}`),900)}
+  else if(key!==lastAlertKey&&top[0]==="bad")bubble("แจ้งเตือนครับ: "+top[1],12000);
+  lastAlertKey=key;
+}
+
+/* ---------- เสียงพูดภาษาไทย (Text-to-Speech ของเบราว์เซอร์) ---------- */
+const TTS="speechSynthesis" in window;
+const VPREF=[/Premwadee/i,/Niwat/i,/Achara/i,/Google.*(ไทย|Thai)/i,/Kanya/i,/Narisa/i,/Pattara/i,/Thai/i];
+let thVoices=[],speakToken=0;
+const vcfg={get auto(){return store.get("ns_tts","1")==="1"},get loop(){return store.get("ns_loop","0")==="1"},get rate(){return +store.get("ns_rate","1")}};
+function loadVoices(){
+  if(!TTS)return;
+  thVoices=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)||/thai|ไทย/i.test(v.name));
+  thVoices.sort((a,b)=>{const r=v=>{const i=VPREF.findIndex(x=>x.test(v.name));return i<0?99:i};return r(a)-r(b)});
+  const cur=pickVoice();
+  $("vSel").innerHTML=thVoices.length?thVoices.map(v=>`<option${cur&&v.name===cur.name?" selected":""}>${esc(v.name)}</option>`).join(""):'<option value="">(ไม่พบเสียงภาษาไทย)</option>';
+  $("vNote").textContent=thVoices.length?"":"เครื่องนี้ไม่มีเสียงไทย แนะนำ Microsoft Edge (เสียง Premwadee ชัดที่สุด) หรือ Google Chrome";
+}
+function pickVoice(){const n=store.get("ns_voice","");return thVoices.find(v=>v.name===n)||thVoices[0]||null}
+function sayText(s){
+  return s.replace(/\*\*/g,"").replace(/[#*_`>|]/g," ").replace(/^\s*(?:[-•]|\d+[.)])\s*/gm,"")
+    .replace(/(\d)\s*°C/g,"$1 องศาเซลเซียส").replace(/°C/g," องศา").replace(/(\d)\s*%(RH)?/g,"$1 เปอร์เซ็นต์")
+    .replace(/\bRH\b/g,"ความชื้นสัมพัทธ์").replace(/\bESP32\b/g,"อีเอสพีสามสิบสอง").replace(/\bDHT11\b/g,"ดีเอชทีสิบเอ็ด")
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/[ \t]+/g," ").trim()}
+function chunksOf(s,max=170){
+  // Chrome ตัดเสียงที่ยาวเกิน ~15 วินาที จึงแบ่งพูดทีละท่อนตามบรรทัด/เว้นวรรค
+  const out=[];for(const line of s.split(/\n+/)){let cur="";for(const w of line.split(/(\s+)/)){if((cur+w).length>max&&cur.trim()){out.push(cur.trim());cur=""}cur+=w}if(cur.trim())out.push(cur.trim())}
+  return out}
+function stopSpeak(){speakToken++;if(TTS)speechSynthesis.cancel();mascot("talking",false)}
+function speak(text,after){
+  if(!TTS){after&&after();return}
+  stopSpeak();const tok=speakToken,parts=chunksOf(sayText(text)),v=pickVoice();
+  if(!parts.length){after&&after();return}
+  setTimeout(()=>{parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang="th-TH";if(v)u.voice=v;u.rate=vcfg.rate;u.pitch=1.12;
+    u.onstart=()=>{if(tok===speakToken)mascot("talking",true)};
+    if(i===parts.length-1)u.onend=u.onerror=()=>{if(tok!==speakToken)return;mascot("talking",false);after&&after()};
+    speechSynthesis.speak(u)})},60);
+}
+if(TTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+
+/* ---------- ฟังเสียงพูดภาษาไทย (Speech Recognition) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false;
+function setSt(t){$("chatSt").textContent=t||""}
+function listen(){
+  if(listening){rec&&rec.stop();return}
+  if(!SR){setSt("เบราว์เซอร์นี้ไม่รองรับการพูด ใช้ Google Chrome หรือ Microsoft Edge แทนครับ");return}
+  if(!isSecureContext){setSt("ต้องเปิดเว็บผ่าน https:// จึงจะใช้ไมโครโฟนได้");return}
+  stopSpeak();
+  let finalText="";rec=new SR();rec.lang="th-TH";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{listening=true;$("chatMic").classList.add("on");mascot("listening",true);setSt("กำลังฟัง... พูดได้เลยครับ (กดไมค์อีกครั้งเพื่อหยุด)")};
+  rec.onresult=e=>{let t="";finalText="";for(const r of e.results){t+=r[0].transcript;if(r.isFinal)finalText+=r[0].transcript}$("chatIn").value=t};
+  rec.onerror=e=>{setSt({"not-allowed":"กรุณาอนุญาตให้เว็บใช้ไมโครโฟน (ไอคอนกุญแจข้างช่อง URL)","service-not-allowed":"กรุณาอนุญาตให้เว็บใช้ไมโครโฟน",
+    "no-speech":"ไม่ได้ยินเสียงพูด ลองกดไมค์แล้วพูดใหม่อีกครั้งครับ","audio-capture":"ไม่พบไมโครโฟนในเครื่องนี้","network":"ต้องต่ออินเทอร์เน็ตเพื่อแปลงเสียงเป็นข้อความ"}[e.error]||"ฟังเสียงไม่สำเร็จ: "+e.error)};
+  rec.onend=()=>{listening=false;$("chatMic").classList.remove("on");mascot("listening",false);
+    const t=(finalText||$("chatIn").value).trim();if(t){setSt("");chatSend(t,true)}};
+  try{rec.start()}catch(err){setSt("เริ่มฟังไม่สำเร็จ ลองใหม่อีกครั้ง")}
+}
+
+/* ---------- แชทกับน้องสปอร์ ---------- */
 const ss={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}}};
 let CHAT=[];try{CHAT=JSON.parse(ss.get("ns_chat")||"[]")}catch{CHAT=[]}
-const SUGGEST=["ตอนนี้สภาพโรงเรือนเป็นอย่างไร","ความชื้นต่ำควรทำอย่างไร","จอขึ้น NOSRV แก้ยังไง"];
+const SUGGEST=["ตอนนี้สภาพโรงเรือนเป็นอย่างไร","ความชื้นต่ำควรทำอย่างไร","เครื่องพ่นหมอกทำงานยังไง"];
+const GREET="สวัสดีครับ ผมน้องสปอร์ ถามเรื่องโรงเรือน การเพาะเห็ด หรือการใช้งานระบบได้เลยครับ จะพิมพ์หรือกดไมค์แล้วพูดก็ได้นะครับ";
 const fmtMsg=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
 function chatRender(busy=false){
   const box=$("chatMsgs");
-  let html=`<div class="msg a">สวัสดีครับ ผมน้องสปอร์ ถามเรื่องโรงเรือน การเพาะเห็ด หรือการใช้งานระบบได้เลยครับ</div>`;
-  html+=CHAT.map(m=>`<div class="msg ${m.role==="user"?"u":m.role==="error"?"e":"a"}">${fmtMsg(m.content)}</div>`).join("");
+  let html=`<div class="msg a">${fmtMsg(GREET)}<br><button type="button" class="say" data-say="-1">${I("vol")}ฟังเสียง</button></div>`;
+  html+=CHAT.map((m,i)=>`<div class="msg ${m.role==="user"?"u":m.role==="error"?"e":"a"}">${fmtMsg(m.content)}${m.role==="assistant"?`<br><button type="button" class="say" data-say="${i}">${I("vol")}ฟังอีกครั้ง</button>`:""}</div>`).join("");
   if(!CHAT.length)html+=`<div class="chips">${SUGGEST.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
-  if(busy)html+=`<div class="msg a muted">กำลังพิมพ์...</div>`;
+  if(busy)html+=`<div class="msg a muted">น้องสปอร์กำลังคิด...</div>`;
   box.innerHTML=html;box.scrollTop=box.scrollHeight;
 }
-function chatContext(){
+function chatContext(voice){
   const p=PROFILES[$("species").value],s=S||{};
-  return{demo,online:s.online,sensorOk:s.sensorOk,temp:s.temp,hum:s.hum,sensors:s.sensors,fan:s.fan,mist:s.mist,mistOn:s.mistOn,mistOff:s.mistOff,auto:s.auto,tempOn:s.tempOn,tempOff:s.tempOff,
+  return{demo,voice:!!voice,online:s.online,sensorOk:s.sensorOk,temp:s.temp,hum:s.hum,sensors:s.sensors,fan:s.fan,mist:s.mist,mistOn:s.mistOn,mistOff:s.mistOff,auto:s.auto,tempOn:s.tempOn,tempOff:s.tempOff,
     species:p.n,fanOnSec:s.fanOnSec,score:score(s.temp,s.hum,p),rangeHours:rangeH,summary:H.summary,
     alerts:[...document.querySelectorAll("#alerts .alert span")].map(e=>e.textContent)};
 }
-async function chatSend(text){
+async function chatSend(text,voice=false){
   text=text.trim();if(!text||$("chatSend").disabled)return;
-  CHAT.push({role:"user",content:text});$("chatIn").value="";$("chatSend").disabled=true;chatRender(true);
-  try{const r=await api("/api/chat",{method:"POST",body:JSON.stringify({messages:CHAT.filter(m=>m.role!=="error").slice(-10),context:chatContext()})});
-    CHAT.push({role:"assistant",content:r.reply})}
+  stopSpeak();
+  CHAT.push({role:"user",content:text});$("chatIn").value="";$("chatSend").disabled=true;chatRender(true);mascot("thinking",true);
+  let reply=null;
+  try{const r=await api("/api/chat",{method:"POST",body:JSON.stringify({messages:CHAT.filter(m=>m.role!=="error").slice(-10),context:chatContext(voice)})});
+    reply=r.reply;CHAT.push({role:"assistant",content:reply})}
   catch(e){CHAT.push({role:"error",content:e.message})}
-  CHAT=CHAT.slice(-30);ss.set("ns_chat",JSON.stringify(CHAT));$("chatSend").disabled=false;chatRender();$("chatIn").focus();
+  mascot("thinking",false);
+  CHAT=CHAT.slice(-30);ss.set("ns_chat",JSON.stringify(CHAT));$("chatSend").disabled=false;chatRender();
+  if(reply&&(voice||vcfg.auto))speak(reply,voice&&vcfg.loop&&$("chatBox").classList.contains("open")?()=>setTimeout(listen,300):null);
+  if(!voice)$("chatIn").focus();
 }
-$("chatFab").onclick=()=>{const o=$("chatBox").classList.toggle("open");if(o){chatRender();$("chatIn").focus()}};
-$("chatClose").onclick=()=>$("chatBox").classList.remove("open");
-$("chatClear").onclick=()=>{CHAT=[];ss.set("ns_chat","[]");chatRender()};
+function openChat(withMic=false){
+  $("chatBox").classList.add("open");$("mBubble").classList.remove("show");chatRender();mascotWave();
+  if(withMic)setTimeout(listen,250);else $("chatIn").focus();
+}
+function closeChat(){$("chatBox").classList.remove("open");stopSpeak();if(listening)rec.abort()}
+function syncVoiceUI(){
+  $("chatMute").classList.toggle("on",vcfg.auto);$("chatMute").innerHTML=I(vcfg.auto?"vol":"mute");
+  $("vAuto").checked=vcfg.auto;$("vLoop").checked=vcfg.loop;$("vRate").value=vcfg.rate;$("vRateTxt").textContent=vcfg.rate.toFixed(2)+"x";
+  $("chatSub").textContent=vcfg.auto?"ผู้ช่วย AI · เปิดเสียงพูดอยู่":"ผู้ช่วย AI · ปิดเสียงพูดอยู่";
+  if(!SR){$("chatMic").disabled=true;$("chatMic").title="เบราว์เซอร์นี้ไม่รองรับการพูด ใช้ Chrome หรือ Edge";$("heroTalk").style.display="none"}
+  if(!TTS){$("chatMute").style.display="none";$("heroSay").style.display="none"}
+}
+$("chatFab").onclick=()=>$("chatBox").classList.contains("open")?closeChat():openChat();
+$("heroImg").onclick=$("heroChat").onclick=()=>openChat();
+$("heroTalk").onclick=()=>openChat(true);
+$("heroSay").onclick=()=>{mascotWave();speak(heroText||$("heroMsg").textContent)};
+$("chatClose").onclick=closeChat;
+$("chatClear").onclick=()=>{stopSpeak();CHAT=[];ss.set("ns_chat","[]");chatRender()};
+$("chatMute").onclick=()=>{store.set("ns_tts",vcfg.auto?"0":"1");if(!vcfg.auto)stopSpeak();syncVoiceUI()};
+$("chatGear").onclick=()=>{$("chatCfg").classList.toggle("open");$("chatGear").classList.toggle("on")};
+$("vSel").onchange=()=>store.set("ns_voice",$("vSel").value);
+$("vRate").oninput=()=>{store.set("ns_rate",$("vRate").value);syncVoiceUI()};
+$("vAuto").onchange=()=>{store.set("ns_tts",$("vAuto").checked?"1":"0");syncVoiceUI()};
+$("vLoop").onchange=()=>store.set("ns_loop",$("vLoop").checked?"1":"0");
+$("vTest").onclick=()=>speak("สวัสดีครับ ผมน้องสปอร์ ยินดีช่วยดูแลโรงเรือนเห็ดของคุณครับ");
+$("chatMic").onclick=listen;
 $("chatForm").onsubmit=e=>{e.preventDefault();chatSend($("chatIn").value)};
 $("chatIn").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chatSend($("chatIn").value)}};
-$("chatMsgs").onclick=e=>{const b=e.target.closest("button[data-q]");if(b)chatSend(b.dataset.q)};
+$("chatMsgs").onclick=e=>{const q=e.target.closest("button[data-q]");if(q)return chatSend(q.dataset.q);
+  const b=e.target.closest("button[data-say]");if(b){const i=+b.dataset.say;speak(i<0?GREET:CHAT[i]?.content||"")}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("chatBox").classList.contains("open"))closeChat()});
+syncVoiceUI();
 
 const th=store.get("ns_theme",null);if(th)document.documentElement.dataset.theme=th;
 api("/api/me").then(m=>$("meName").textContent=m.username).catch(()=>{});
