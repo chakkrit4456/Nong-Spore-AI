@@ -3,3 +3,4 @@ uploads/
 .thumbnail
 __pycache__/
 ~$*
+firmware/**/config.h
