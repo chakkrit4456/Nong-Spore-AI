@@ -37,8 +37,6 @@ DB = dict(
     autocommit=True,
     cursorclass=pymysql.cursors.DictCursor,
 )
-if os.environ.get("DB_SSL") == "1":  # ฐานข้อมูลบนคลาวด์ (เช่น TiDB Cloud) บังคับใช้ TLS
-    DB["ssl"] = {"ca": os.environ.get("DB_SSL_CA", "/etc/ssl/certs/ca-certificates.crt")}
 DEVICE_TOKEN = os.environ.get("DEVICE_TOKEN", "")
 RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "180"))
 ONLINE_SEC = 30
@@ -326,8 +324,8 @@ SYSTEM_PROMPT = """คุณคือ "น้องสปอร์" ผู้ช
 - ถ้า DHT11 ตัวใดตัวหนึ่งอ่านไม่ได้ บอร์ดจะคงสถานะพัดลมและเครื่องพ่นหมอกไว้ตามเดิม
 - โหมดสั่งเอง: เว็บสั่งเปิด/ปิดพัดลมได้ ส่วนเครื่องพ่นหมอกจะหยุดทำงานอัตโนมัติ
 - บอร์ดส่งข้อมูลขึ้นเว็บทุก 10 วินาทีผ่าน Wi-Fi 2.4 GHz หรือฮอตสปอตมือถือ รับคำสั่งกลับในรอบถัดไป
-- จอ LCD: บรรทัดบน T:อุณหภูมิ H:ความชื้น บรรทัดล่าง F:พัดลม M:เครื่องพ่นหมอก W:OK=ต่อ Wi-Fi ได้ / W:--=ต่อ Wi-Fi ไม่ได้, DHT SENSOR ERROR=สาย DHT11 มีปัญหา, ถ้า W:OK แต่เว็บไม่ได้รับข้อมูล ให้ตรวจ DEVICE_TOKEN หรือรอเว็บตื่น
-- เว็บ nong-spore.onrender.com (Render แผนฟรี อาจพักและใช้เวลาตื่น ~1 นาที), ฐานข้อมูล TiDB Cloud
+- จอ LCD: บรรทัดบน T:อุณหภูมิ H:ความชื้น บรรทัดล่าง F:พัดลม M:เครื่องพ่นหมอก W:OK=ต่อ Wi-Fi ได้ / W:--=ต่อ Wi-Fi ไม่ได้, DHT SENSOR ERROR=สาย DHT11 มีปัญหา, ถ้า W:OK แต่เว็บไม่ได้รับข้อมูล ให้ตรวจ SERVER_URL และ DEVICE_TOKEN ว่าตรงกับเซิร์ฟเวอร์
+- เว็บ https://nong-spore.itdev.in.th ติดตั้งบนเซิร์ฟเวอร์ Debian 13 ของโรงเรียน (Nginx + Gunicorn + MariaDB) เปิดสู่อินเทอร์เน็ตผ่าน Cloudflare Tunnel
 - หน้าเว็บ: การ์ดอุณหภูมิ/ความชื้น/พัดลม/คะแนน, กราฟ 1 ชม.-30 วัน, ปุ่มควบคุม (อัตโนมัติ/สั่งเอง, ตั้งเกณฑ์), การแจ้งเตือน, คำแนะนำตามชนิดเห็ด, ตาราง+CSV, จัดการผู้ใช้ (ทุกคนเป็น admin), โหมดข้อมูลจำลองเปิดโดยแตะโลโก้เห็ด 5 ครั้งหรือ Ctrl+Shift+D
 - ค่าเหมาะสม: นางฟ้า/นางรม 25-30°C 80-90%RH, เห็ดฟาง 30-35°C 80-90%, หูหนู 25-32°C 80-90%, หลินจือ 25-30°C 85-95%
 
@@ -580,25 +578,6 @@ def set_password(name, pw):
         cur.execute("INSERT INTO events (ts, level, msg) VALUES (NOW(),'info',%s)",
                     (f"ตั้งรหัสผ่านของ {name} จากเซิร์ฟเวอร์",))
     c.close()
-
-
-def auto_setup():
-    """ใช้บนโฮสต์อย่าง Render: สร้างตารางและผู้ดูแลคนแรกจาก environment ตอนเริ่มรัน"""
-    init_db()
-    name, pw = os.environ.get("ADMIN_USER", "admin"), os.environ.get("ADMIN_PASSWORD", "")
-    if not pw or check_new(name, pw):
-        return
-    c = pymysql.connect(**DB)
-    with c.cursor() as cur:
-        cur.execute("SELECT COUNT(*) n FROM users")
-        n = cur.fetchone()["n"]
-    c.close()
-    if n == 0 or os.environ.get("ADMIN_RESET") == "1":
-        set_password(name, pw)
-
-
-if os.environ.get("AUTO_INIT") == "1":
-    auto_setup()
 
 
 if __name__ == "__main__":

@@ -20,8 +20,8 @@
 // ---------- ตั้งค่า (แก้ตรงนี้) ----------
 const char* WIFI_SSID    = "YOUR_WIFI";
 const char* WIFI_PASS    = "YOUR_PASSWORD";
-const char* SERVER_URL   = "https://nong-spore.onrender.com"; // URL ของเซิร์ฟเวอร์ (ไม่มี / ท้าย)
-const char* DEVICE_TOKEN = "PASTE_DEVICE_TOKEN"; // Render > nong-spore > Environment > DEVICE_TOKEN
+const char* SERVER_URL   = "https://nong-spore.itdev.in.th"; // URL ของเซิร์ฟเวอร์ (ไม่มี / ท้าย)
+const char* DEVICE_TOKEN = "PASTE_DEVICE_TOKEN"; // ดูใน /root/nong-spore-ai-credentials.txt บนเซิร์ฟเวอร์
 
 #define DHTPIN 4
 #define DHTTYPE DHT11

@@ -11,6 +11,8 @@
 #
 #  ตัวเลือก (ใส่หน้าคำสั่ง เช่น  DEVICE_TOKEN=YOUR_DEVICE_TOKEN bash install.sh):
 #     DOMAIN=example.com        ชื่อโดเมน (ค่าเริ่มต้น _ = รับทุกชื่อ/IP)
+#                               ใช้ Cloudflare Tunnel: DOMAIN=nong-spore.itdev.in.th และตั้ง
+#                               Service URL ใน Cloudflare เป็น http://<IP เครื่องนี้>:80
 #     LE_EMAIL=me@example.com   ใส่คู่กับ DOMAIN เพื่อขอใบรับรอง Let's Encrypt จริง
 #     HTTP_PORT=80              พอร์ต HTTP
 #     HTTPS_PORT=443            พอร์ต HTTPS (spore.ino ส่งข้อมูลผ่าน HTTPS)
@@ -194,11 +196,22 @@ PROXY='
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $ns_proto;
         proxy_read_timeout 90s;'
 
 cat >/etc/nginx/sites-available/$APP <<EOF
-# HTTP: บอร์ดรุ่นเก่าส่งข้อมูลทาง HTTP ได้ หน้าเว็บจะถูกพาไป HTTPS
+# มาผ่าน Cloudflare Tunnel / reverse proxy ที่ทำ HTTPS ให้แล้ว (มี X-Forwarded-Proto: https
+# หรือ CF-Connecting-IP) -> ห้าม redirect ไป https อีก ไม่เช่นนั้นจะวนไม่รู้จบ (ERR_TOO_MANY_REDIRECTS)
+map "\$http_x_forwarded_proto|\$http_cf_connecting_ip" \$ns_redirect_https {
+    default        0;
+    "~^(http)?\|\$" 1;
+}
+map \$http_x_forwarded_proto \$ns_proto {
+    default \$http_x_forwarded_proto;
+    ""      \$scheme;
+}
+
+# HTTP: เข้าตรงด้วย IP จะถูกพาไป HTTPS ส่วนที่มาผ่าน Cloudflare Tunnel จะแสดงหน้าเว็บเลย
 server {
     listen $HTTP_PORT;
     listen [::]:$HTTP_PORT;
@@ -213,7 +226,9 @@ server {
         root /var/www/html;
     }
     location / {
-        return 301 https://\$host$([[ "$HTTPS_PORT" == "443" ]] || echo ":$HTTPS_PORT")\$request_uri;
+        if (\$ns_redirect_https) {
+            return 301 https://\$host$([[ "$HTTPS_PORT" == "443" ]] || echo ":$HTTPS_PORT")\$request_uri;
+        }$PROXY
     }
 }
 
