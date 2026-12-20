@@ -49,6 +49,32 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-temp
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.kpis{grid-template-columns:1fr}}
 .mistico{width:40px;height:40px;float:right;color:var(--mute)}.mistico.on{color:var(--h);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35;transform:translateY(-3px)}}
+/* ---- LINE OA / ภาพ / การเพาะ ---- */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px;max-height:300px;overflow:auto}
+.gal figure{margin:0;position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;cursor:pointer}
+.gal figure.sel{outline:3px solid var(--acc);outline-offset:-3px}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11px;padding:10px 6px 4px}
+.gal .del{position:absolute;top:4px;right:4px;padding:2px 5px;background:rgba(0,0,0,.55)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.over{border-color:var(--acc);color:var(--acc)}
+.ana{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;font-size:14px}
+.ana h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ana ul{margin:4px 0 8px 18px;padding:0}.ana p{margin:4px 0}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--line)}
+.tag.good{background:#d9f2df;color:#1d6b33}.tag.mid{background:#fff1cc;color:#8a5a00}.tag.bad{background:#fde0de;color:#a3261d}
+.hv{font-size:26px;font-weight:700}.hv small{font-size:14px;color:var(--mute);font-weight:500}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:10px}
+.rule.off{opacity:.6}.rule .hd{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.rule .hd small{font-weight:400;color:var(--mute);margin-left:auto}
+.rule .pr{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:6px}
+.rule .pr span{flex:1}.rule .pr input{width:110px}
+.grp{font-size:13px;color:var(--mute);margin:14px 0 6px;font-weight:600}
+.lineset input{flex:1;min-width:0}
+.lg{font-size:13px;max-height:220px;overflow:auto}.lg div{padding:5px 0;border-bottom:1px solid var(--line);white-space:pre-wrap}
+.lg .no{color:var(--bad)}
+.days button{padding:2px 7px;font-size:12px}
 table.sens{margin-top:12px;font-size:13px}.sens .bad{color:var(--bad);font-weight:500}@keyframes sp{to{transform:rotate(360deg)}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:transparent;color:var(--ink);border-radius:0;padding:4px 10px;font-weight:400}.seg button.on{background:var(--acc);color:#fff}
 .chartbox{position:relative;height:300px}
@@ -153,6 +179,9 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10M12 20v-8"/><path d="M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 10c0-4 3-6 8-6 0 4-3 6-8 6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3 0 .7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-6c1.4-1.6 2-3.2 2-4.8C22 6.6 17.5 3 12 3z"/><path d="M7 9.5v3h2M11 9.5v3M13.5 12.5v-3l2.5 3v-3M18.5 9.5h-1.5v3h1.5M17 11h1.5"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
 </svg>
 <script>const I=(n,c="")=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;</script>
@@ -214,6 +243,63 @@ header{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 85%,t
   <section class="card"><h3><span><svg class="i"><use href="#i-table"/></svg>ตารางข้อมูล</span>
       <a id="csv" href="/api/export.csv?hours=24" download><button class="ghost sm" tabindex="-1"><svg class="i"><use href="#i-download"/></svg>ดาวน์โหลด CSV</button></a></h3>
     <div style="overflow:auto;max-height:320px"><table><thead><tr><th>เวลา</th><th>อุณหภูมิ (°C)</th><th>ความชื้น (%)</th><th>พัดลมทำงาน</th><th>พ่นหมอกทำงาน</th></tr></thead><tbody id="tbl"></tbody></table></div></section>
+
+  <section class="card c4" id="cropCard"><h3><span><svg class="i"><use href="#i-sprout"/></svg>รอบการเพาะ &amp; เก็บเกี่ยว</span></h3>
+    <div class="muted">คาดว่าเก็บเกี่ยวได้</div>
+    <div class="hv" id="hvNext">--</div>
+    <ul class="list" id="hvBasis" style="max-height:170px"></ul>
+    <div class="row"><label for="cpSp">ชนิดเห็ด</label><select id="cpSp" style="flex:1"></select></div>
+    <div class="row"><label for="cpStart">วันเปิดดอก/เริ่มรอบ</label><input type="date" id="cpStart" style="flex:1"></div>
+    <div class="row"><label for="cpBags">จำนวนก้อน</label><input type="number" id="cpBags" min="0" style="flex:1"></div>
+    <div class="row"><label for="cpNote">หมายเหตุ</label><input id="cpNote" maxlength="300" style="flex:1" placeholder="เช่น ก้อนชุดใหม่จากฟาร์ม..."></div>
+    <button id="cpSave"><svg class="i"><use href="#i-save"/></svg>บันทึกรอบการเพาะ</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <div class="row"><label for="cpKg">เก็บเกี่ยววันนี้ (กก.)</label><input type="number" id="cpKg" step="0.1" min="0" style="width:90px"><button class="ghost sm" id="cpHarv">บันทึกการเก็บ</button></div>
+    <p class="muted" id="cpMsg"></p></section>
+
+  <section class="card c8" id="photoCard"><h3><span><svg class="i"><use href="#i-camera"/></svg>ภาพโรงเรือน &amp; วิเคราะห์ด้วย AI</span>
+      <span><button class="ghost sm" id="anaRun"><svg class="i"><use href="#i-bulb"/></svg>วิเคราะห์ตอนนี้</button>
+      <button class="ghost sm" id="anaSend"><svg class="i"><use href="#i-send"/></svg>วิเคราะห์และส่งเข้า LINE</button></span></h3>
+    <label class="drop" id="phDrop"><input type="file" id="phFile" accept="image/*" capture="environment" multiple hidden>
+      <svg class="i"><use href="#i-camera"/></svg> ถ่ายรูป / เลือกรูปโรงเรือนหรือดอกเห็ด (ลากวางได้) อัปโหลดได้ทุกเวลา</label>
+    <div class="row"><input id="phNote" maxlength="200" placeholder="หมายเหตุภาพ เช่น โซน A, ก้อนแถวหน้า (ไม่ใส่ก็ได้)" style="flex:1;min-width:0">
+      <label style="min-width:0"><input type="checkbox" id="phAna" checked> วิเคราะห์ทันที</label></div>
+    <p class="muted" id="phMsg">AI จะดูภาพร่วมกับอุณหภูมิ ความชื้น ประวัติ 7 วัน การทำงานของพัดลม/พ่นหมอก และรอบการเพาะ เพื่อแนะนำและคาดการณ์วันเก็บเกี่ยว แตะรูปเพื่อเลือกหลายรูปมาวิเคราะห์ร่วมกัน</p>
+    <div class="gal" id="phGal"></div>
+    <div id="anaBox"></div></section>
+
+  <section class="card" id="lineCard"><h3><span><svg class="i"><use href="#i-line"/></svg>แจ้งเตือนผ่าน LINE OA</span><span class="muted" id="lnState">-</span></h3>
+    <details id="lnSetup"><summary style="cursor:pointer;font-weight:600">ตั้งค่าการเชื่อมต่อ LINE OA</summary>
+      <ol class="muted" style="font-size:13px;line-height:1.7">
+        <li>สร้าง LINE Official Account ที่ <b>manager.line.biz</b> แล้วเปิด Messaging API (ฟรี)</li>
+        <li>ที่ <b>developers.line.biz</b> เลือก Channel → แท็บ Basic settings คัดลอก <b>Channel secret</b> และแท็บ Messaging API กด Issue <b>Channel access token</b></li>
+        <li>ใส่ Webhook URL ด้านล่างในแท็บ Messaging API → เปิด <b>Use webhook</b> และปิด Auto-reply messages ใน LINE OA Manager</li>
+        <li>สแกน QR เพิ่มเพื่อน OA แล้วเปิดสวิตช์ผู้รับในรายการด้านล่าง</li></ol>
+      <div class="lineset">
+        <div class="row"><label for="lnToken">Channel access token</label><input id="lnToken" type="password" autocomplete="off"></div>
+        <div class="row"><label for="lnSecret">Channel secret</label><input id="lnSecret" type="password" autocomplete="off"></div>
+        <div class="row"><label for="lnUrl">ที่อยู่เว็บ (https)</label><input id="lnUrl" placeholder="https://nong-spore.itdev.in.th"></div>
+        <div class="row"><label>Webhook URL</label><code id="lnHook" style="flex:1;word-break:break-all"></code><button class="ghost sm" id="lnCopy">คัดลอก</button></div>
+      </div>
+      <div class="row"><button id="lnSaveConn"><svg class="i"><use href="#i-save"/></svg>บันทึกการเชื่อมต่อ</button><span class="muted" id="lnConnMsg"></span></div>
+    </details>
+
+    <div class="grp">ผู้รับแจ้งเตือน (คนที่เพิ่มเพื่อน LINE OA แล้ว)</div>
+    <div id="lnUsers" class="muted">-</div>
+    <div class="row"><label style="min-width:0"><input type="checkbox" id="lnBroadcast"> ส่งถึงเพื่อนทุกคนของ OA (broadcast) แทนการเลือกผู้รับ</label></div>
+    <div class="row"><label style="min-width:0"><input type="checkbox" id="qtOn"> ช่วงงดแจ้งเตือน (ยกเว้นเรื่องด่วน)</label>
+      <input type="time" id="qtStart"> ถึง <input type="time" id="qtEnd"></div>
+
+    <div id="lnRules"></div>
+
+    <div class="grp">เตือนความจำที่กำหนดเอง</div>
+    <div id="lnCustom"></div>
+    <button class="ghost sm" id="cuAdd"><svg class="i"><use href="#i-plus"/></svg>เพิ่มเตือนความจำ</button>
+
+    <div class="row" style="margin-top:14px"><button id="lnSave"><svg class="i"><use href="#i-save"/></svg>บันทึกการแจ้งเตือน</button>
+      <button class="ghost" id="lnTest"><svg class="i"><use href="#i-send"/></svg>ส่งข้อความทดสอบ</button><span class="muted" id="lnMsg"></span></div>
+    <details><summary style="cursor:pointer" class="muted">ประวัติการส่ง LINE ล่าสุด</summary><div class="lg" id="lnLog"></div></details>
+  </section>
 
   <section class="card c8"><h3><span><svg class="i"><use href="#i-users"/></svg>ผู้ใช้งาน</span><span class="muted">ผู้ใช้ทุกคนมีสิทธิ์ผู้ดูแลระบบ</span></h3>
     <div style="overflow:auto"><table><thead><tr><th>ชื่อผู้ใช้</th><th>สร้างเมื่อ</th><th>เข้าระบบล่าสุด</th><th></th></tr></thead><tbody id="userTbl"></tbody></table></div></section>
@@ -662,6 +748,94 @@ api("/api/me").then(m=>$("meName").textContent=m.username).catch(()=>{});
 if(demo)setDemo(true);else{loadStatus().then(loadHistory);loadEvents()}
 loadUsers();
 setInterval(loadStatus,5000);setInterval(loadHistory,60000);setInterval(loadEvents,15000);
+// ================= การเพาะ / เก็บเกี่ยว =================
+let CROP=null;
+const thDate=s=>new Date(s+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});
+async function loadCrop(){try{CROP=await api("/api/crop");const c=CROP.crop,h=CROP.harvest;
+  if(!$("cpSp").options.length)$("cpSp").replaceChildren(...Object.entries(CROP.species).map(([k,v])=>new Option(v.name,k)));
+  if(document.activeElement?.closest?.("#cropCard")==null){$("cpSp").value=c.species;$("cpStart").value=c.start||"";$("cpBags").value=c.bags??"";$("cpNote").value=c.note||""}
+  $("hvNext").innerHTML=h.next?`${thDate(h.next)} <small>${h.daysLeft<=0?"เก็บได้วันนี้":"อีก "+h.daysLeft+" วัน"}${h.method==="photo"?" · จากภาพ":""}</small>`:"<small>ตั้งวันเปิดดอกเพื่อคาดการณ์</small>";
+  $("hvBasis").innerHTML=h.basis.map(b=>`<li><svg class="i"><use href="#i-check"/></svg>${esc(b)}</li>`).join("");
+  const hs=(c.harvests||[]).slice(-3).reverse();
+  $("cpMsg").textContent=hs.length?"เก็บล่าสุด: "+hs.map(x=>thDate(x.date)+(x.kg?` ${x.kg} กก.`:"")).join(" · "):"";
+}catch{}}
+$("cpSave").onclick=async()=>{try{await api("/api/crop",{method:"POST",body:JSON.stringify({species:$("cpSp").value,start:$("cpStart").value||null,bags:$("cpBags").value,note:$("cpNote").value})});
+  if($("species"))$("species").value=$("cpSp").value;$("cpMsg").textContent="บันทึกแล้ว";$("cpSave").blur();loadCrop()}catch(e){$("cpMsg").textContent=e.message}};
+$("cpHarv").onclick=async()=>{try{await api("/api/crop",{method:"POST",body:JSON.stringify({harvested:true,kg:$("cpKg").value})});$("cpKg").value="";loadCrop()}catch(e){$("cpMsg").textContent=e.message}};
+
+// ================= ภาพ + วิเคราะห์ =================
+let PHOTOS=[],SEL=new Set();
+function shrink(file,max=1600){return new Promise((ok,bad)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(img.src);ok(c.toDataURL("image/jpeg",.85))};img.onerror=()=>bad(new Error("เปิดไฟล์ภาพไม่ได้"));img.src=URL.createObjectURL(file)})}
+async function loadPhotos(){try{PHOTOS=await api("/api/photos");
+  $("phGal").innerHTML=PHOTOS.map(p=>`<figure data-id="${p.id}" class="${SEL.has(p.id)?"sel":""}"><img loading="lazy" src="${p.url}" alt="ภาพโรงเรือน">
+    <figcaption>${esc(fmtDT(new Date(p.ts)))}${p.source==="line"?" · LINE":""}${p.note?"<br>"+esc(p.note):""}</figcaption>
+    <button class="ghost sm del" data-del="${p.id}" title="ลบภาพ"><svg class="i"><use href="#i-trash"/></svg></button></figure>`).join("")||'<p class="muted">ยังไม่มีภาพ</p>'}catch{}}
+async function upload(files){const fs=[...files].filter(f=>f.type.startsWith("image/"));if(!fs.length)return;let last=null;
+  for(const [i,f] of fs.entries()){$("phMsg").textContent=`กำลังอัปโหลด ${i+1}/${fs.length}...`+($("phAna").checked&&i===fs.length-1?" และให้ AI วิเคราะห์ (อาจใช้เวลา 10-60 วินาที)":"");
+    try{const r=await api("/api/photos",{method:"POST",body:JSON.stringify({image:await shrink(f),note:$("phNote").value,analyze:$("phAna").checked&&i===fs.length-1})});last=r.analysis||last}
+    catch(e){$("phMsg").textContent="อัปโหลดไม่สำเร็จ: "+e.message;return}}
+  $("phMsg").textContent="อัปโหลดแล้ว "+fs.length+" ภาพ";$("phNote").value="";loadPhotos();if(last){showAna(last);loadCrop()}}
+$("phFile").onchange=e=>{upload(e.target.files);e.target.value=""};
+["dragover","dragenter"].forEach(t=>$("phDrop").addEventListener(t,e=>{e.preventDefault();$("phDrop").classList.add("over")}));
+["dragleave","drop"].forEach(t=>$("phDrop").addEventListener(t,e=>{e.preventDefault();$("phDrop").classList.remove("over")}));
+$("phDrop").addEventListener("drop",e=>upload(e.dataTransfer.files));
+$("phGal").onclick=async e=>{const d=e.target.closest("[data-del]");if(d){e.stopPropagation();if(!confirm("ลบภาพนี้?"))return;await api("/api/photos/"+d.dataset.del,{method:"DELETE"}).catch(()=>{});SEL.delete(+d.dataset.del);return loadPhotos()}
+  const f=e.target.closest("figure");if(!f)return;const id=+f.dataset.id;SEL.has(id)?SEL.delete(id):SEL.size<4&&SEL.add(id);f.classList.toggle("sel",SEL.has(id));
+  $("anaRun").innerHTML=`<svg class="i"><use href="#i-bulb"/></svg>วิเคราะห์${SEL.size?" "+SEL.size+" ภาพที่เลือก":"ตอนนี้"}`};
+function showAna(a){const cls={"ดี":"good","พอใช้":"mid","ต้องแก้ไข":"bad"}[a.condition]||"";const li=l=>(l||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+  $("anaBox").innerHTML=`<div class="ana"><h4><span>ผลวิเคราะห์ <span class="tag ${cls}">${esc(a.condition||"-")}</span></span>
+   <span class="muted">${esc(fmtDT(new Date(a.ts)))} · ${a.mode==="ai"?"AI"+(a.photoIds.length?" + "+a.photoIds.length+" ภาพ":""):"กฎพื้นฐาน (ยังไม่ได้ตั้ง AI)"}${a.sent?" · ส่ง LINE แล้ว":""}</span></h4>
+   <p>${esc(a.summary||"")}</p>${a.stage?`<p><b>ระยะดอกเห็ด:</b> ${esc(a.stage)}</p>`:""}
+   ${a.problems?.length?`<b>ที่พบ</b><ul>${li(a.problems)}</ul>`:""}${a.actions?.length?`<b>ควรทำ</b><ul>${li(a.actions)}</ul>`:""}
+   ${a.water?`<p><b>💧 รดน้ำ:</b> ${esc(a.water)}</p>`:""}${a.ventilation?`<p><b>🌀 ระบายอากาศ:</b> ${esc(a.ventilation)}</p>`:""}
+   ${a.harvest_in_days!=null?`<p><b>🧺 เก็บเกี่ยว:</b> อีกประมาณ ${esc(a.harvest_in_days)} วัน (มั่นใจ ${Math.round((a.harvest_confidence||0)*100)}%) ${esc(a.harvest_note||"")}</p>`:""}</div>`}
+async function runAna(send){const b=send?$("anaSend"):$("anaRun");b.disabled=true;$("phMsg").textContent="AI กำลังวิเคราะห์ข้อมูลทั้งหมด"+(SEL.size?"และภาพที่เลือก":"และภาพล่าสุด")+"...";
+  try{const a=await api("/api/analyze",{method:"POST",body:JSON.stringify({photoIds:[...SEL],send})});showAna(a);loadCrop();
+    $("phMsg").textContent=send?(a.sent?"วิเคราะห์และส่งเข้า LINE แล้ว":"วิเคราะห์แล้ว แต่ส่ง LINE ไม่สำเร็จ (ดูประวัติการส่ง)"):"วิเคราะห์เสร็จแล้ว";if(send)loadLine()}
+  catch(e){$("phMsg").textContent="วิเคราะห์ไม่สำเร็จ: "+e.message}finally{b.disabled=false}}
+$("anaRun").onclick=()=>runAna(false);$("anaSend").onclick=()=>runAna(true);
+api("/api/analyses").then(l=>l[0]&&showAna(l[0])).catch(()=>{});
+
+// ================= LINE OA =================
+const PORD=["value","times","time","days_before","every_days","skip_hum","minutes","repeat","with_photo"];
+let LN=null;const DAYS=["จ","อ","พ","พฤ","ศ","ส","อา"];
+function renderRules(){const g={};LN.rules.forEach(r=>(g[r.group]=g[r.group]||[]).push(r));
+  $("lnRules").innerHTML=Object.entries(g).map(([n,rs])=>`<div class="grp">${esc(n)}</div><div class="rules">${rs.map(r=>`<div class="rule ${r.enabled?"":"off"}" data-r="${r.id}">
+    <label class="hd"><input type="checkbox" data-en ${r.enabled?"checked":""}> ${esc(r.name)}${r.urgent?'<small>ด่วน</small>':""}</label>
+    ${Object.entries(r.params).sort((x,y)=>PORD.indexOf(x[0])-PORD.indexOf(y[0])).map(([k,v])=>`<div class="pr"><span>${esc(r.labels[k]||k)}</span><input data-p="${k}" value="${esc(v)}" ${typeof v==="number"?'type="number" step="any"':""}></div>`).join("")}</div>`).join("")}</div>`).join("");
+  $("lnRules").querySelectorAll("[data-en]").forEach(c=>c.onchange=()=>c.closest(".rule").classList.toggle("off",!c.checked))}
+function renderCustom(){$("lnCustom").innerHTML=LN.custom.map((c,i)=>`<div class="row" data-c="${i}"><input type="checkbox" data-cen ${c.enabled?"checked":""} title="เปิด/ปิด">
+  <input type="time" data-ct value="${esc(c.time)}"><input data-cx value="${esc(c.text)}" placeholder="เช่น เติมน้ำถังพ่นหมอก" style="flex:1;min-width:140px">
+  <span class="seg days">${DAYS.map((d,j)=>`<button type="button" data-d="${j}" class="${(!c.days?.length||c.days.includes(j))?"on":""}">${d}</button>`).join("")}</span>
+  <button class="ghost sm" data-cdel title="ลบ"><svg class="i"><use href="#i-trash"/></svg></button></div>`).join("")||'<p class="muted">ยังไม่มี</p>'}
+function readForm(){const rules=[...$("lnRules").querySelectorAll(".rule")].map(el=>({id:el.dataset.r,enabled:el.querySelector("[data-en]").checked,
+    params:Object.fromEntries([...el.querySelectorAll("[data-p]")].map(i=>[i.dataset.p,i.value]))}));
+  const custom=[...$("lnCustom").querySelectorAll("[data-c]")].map(el=>({id:LN.custom[+el.dataset.c].id,enabled:el.querySelector("[data-cen]").checked,time:el.querySelector("[data-ct]").value,
+    text:el.querySelector("[data-cx]").value,days:[...el.querySelectorAll("[data-d].on")].map(b=>+b.dataset.d)}));
+  return {rules,custom,broadcast:$("lnBroadcast").checked,quiet:{enabled:$("qtOn").checked,start:$("qtStart").value,end:$("qtEnd").value}}}
+function renderLine(){const l=LN.line;$("lnState").innerHTML=l.configured?'<span style="color:var(--ok,#2a8a45)">● เชื่อมต่อแล้ว</span>':'<span style="color:var(--bad)">● ยังไม่ได้เชื่อมต่อ</span>';
+  $("lnSetup").open=!l.configured;$("lnToken").placeholder=l.token||"วาง Channel access token";$("lnSecret").placeholder=l.hasSecret?"(ตั้งไว้แล้ว ใส่ใหม่เพื่อเปลี่ยน)":"วาง Channel secret";
+  $("lnUrl").value=l.publicUrl||location.origin;$("lnHook").textContent=($("lnUrl").value||location.origin).replace(/\/$/,"")+"/api/line/webhook";
+  $("lnUsers").innerHTML=LN.users.length?LN.users.map(u=>`<div class="row"><label style="min-width:0;flex:1"><input type="checkbox" data-u="${esc(u.id)}" ${u.enabled?"checked":""}> ${esc(u.name)}${u.followed?"":" (บล็อก/เลิกติดตามแล้ว)"}</label>
+    <button class="ghost sm" data-udel="${esc(u.id)}" title="ลบออกจากรายการ"><svg class="i"><use href="#i-trash"/></svg></button></div>`).join(""):"ยังไม่มีคนเพิ่มเพื่อน — ตั้งค่า Webhook แล้วเพิ่มเพื่อน LINE OA ชื่อจะขึ้นที่นี่";
+  $("lnBroadcast").checked=LN.broadcast;$("qtOn").checked=LN.quiet.enabled;$("qtStart").value=LN.quiet.start;$("qtEnd").value=LN.quiet.end;
+  renderRules();renderCustom()}
+async function loadLine(){try{LN=await api("/api/notify/config");renderLine();
+  const lg=await api("/api/notify/log");$("lnLog").innerHTML=lg.map(x=>`<div class="${x.ok?"":"no"}">${esc(fmtDT(new Date(x.ts)))} · ${x.ok?"✓":"✗ "+esc(x.error||"")}\n${esc(x.msg)}</div>`).join("")||'<p class="muted">ยังไม่มี</p>'}catch{}}
+$("lnUrl").oninput=()=>$("lnHook").textContent=$("lnUrl").value.replace(/\/$/,"")+"/api/line/webhook";
+$("lnCopy").onclick=()=>navigator.clipboard?.writeText($("lnHook").textContent).then(()=>$("lnCopy").textContent="คัดลอกแล้ว");
+$("lnSaveConn").onclick=async()=>{try{LN=await api("/api/notify/config",{method:"POST",body:JSON.stringify({line:{token:$("lnToken").value,secret:$("lnSecret").value,publicUrl:$("lnUrl").value}})});
+  $("lnToken").value=$("lnSecret").value="";$("lnConnMsg").textContent="บันทึกแล้ว";renderLine()}catch(e){$("lnConnMsg").textContent=e.message}};
+$("lnSave").onclick=async()=>{try{LN=await api("/api/notify/config",{method:"POST",body:JSON.stringify(readForm())});renderLine();$("lnMsg").textContent="บันทึกการแจ้งเตือนแล้ว"}catch(e){$("lnMsg").textContent=e.message}};
+$("lnTest").onclick=async()=>{$("lnMsg").textContent="กำลังส่ง...";try{await api("/api/notify/test",{method:"POST",body:"{}"});$("lnMsg").textContent="ส่งแล้ว ตรวจใน LINE"}catch(e){$("lnMsg").textContent="ส่งไม่สำเร็จ: "+e.message}loadLine()};
+$("lnUsers").onclick=async e=>{const d=e.target.closest("[data-udel]");if(d){if(!confirm("ลบผู้รับนี้?"))return;LN=await api("/api/notify/users/"+encodeURIComponent(d.dataset.udel),{method:"DELETE"});renderLine()}};
+$("lnUsers").onchange=async e=>{const c=e.target.closest("[data-u]");if(c){LN=await api("/api/notify/users/"+encodeURIComponent(c.dataset.u),{method:"PUT",body:JSON.stringify({enabled:c.checked})});renderLine()}};
+$("cuAdd").onclick=()=>{LN.custom=readForm().custom;LN.custom.push({id:Math.random().toString(36).slice(2,10),enabled:true,time:"08:00",text:"",days:[]});renderCustom()};
+$("lnCustom").onclick=e=>{const d=e.target.closest("[data-d]");if(d){d.classList.toggle("on");return}
+  if(e.target.closest("[data-cdel]")){LN.custom=readForm().custom;LN.custom.splice(+e.target.closest("[data-c]").dataset.c,1);renderCustom()}};
+loadCrop();loadPhotos();loadLine();setInterval(loadCrop,300000);setInterval(loadPhotos,120000);
 </script>
 </body>
 </html>

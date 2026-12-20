@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 import re
 
 import pymysql
+import farm
 from spore import in_scope, REFUSE, local_reply, synthesize, child_voice
 from flask import Flask, Response, abort, g, jsonify, redirect, request, send_from_directory, session
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -22,7 +23,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=None)
 app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
-                  PERMANENT_SESSION_LIFETIME=timedelta(days=7))
+                  PERMANENT_SESSION_LIFETIME=timedelta(days=7), MAX_CONTENT_LENGTH=12 * 1024 * 1024)
 USER_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 MIN_PASS = 8
 
@@ -181,7 +182,7 @@ def settings_json(s):
 
 
 # ---------------- Auth ----------------
-PUBLIC = {"/api/ingest", "/healthz", "/login", "/api/login", "/img/mascot.webp",
+PUBLIC = {"/api/ingest", "/healthz", "/api/line/webhook", "/login", "/api/login", "/img/mascot.webp",
           "/img/nong-spore-logo.png", "/img/nong-spore-icon.png"}
 _fails = {}  # ip -> (count, first_ts) จำกัดการเดารหัสผ่าน
 
@@ -203,7 +204,7 @@ def current_user():
 
 @app.before_request
 def require_login():
-    if request.path in PUBLIC:
+    if request.path in PUBLIC or request.path.startswith("/line-img/"):
         return None
     g.user = current_user()
     if g.user is None:
@@ -600,6 +601,12 @@ def healthz():
     return "ok"
 
 
+# ---------------- LINE OA / ภาพโรงเรือน / วิเคราะห์ AI (server/farm.py) ----------------
+farm.H.update(q=q, event=event, num=num, online_sec=ONLINE_SEC, openrouter_key=OPENROUTER_KEY,
+              openrouter_model=os.environ.get("OPENROUTER_VISION_MODEL") or OPENROUTER_MODEL)
+app.register_blueprint(farm.bp)
+
+
 @app.get("/")
 def index():
     return send_from_directory(os.path.join(BASE, "static"), "index.html")
@@ -618,7 +625,7 @@ def init_db():
     c.close()
     c = pymysql.connect(**DB)
     with c.cursor() as cur:
-        for s in SCHEMA:
+        for s in SCHEMA + farm.SCHEMA:
             cur.execute(s)
         for table, col, ddl in MIGRATIONS:
             cur.execute("SELECT COUNT(*) n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=%s AND TABLE_NAME=%s AND COLUMN_NAME=%s",
@@ -644,6 +651,8 @@ if __name__ == "__main__":
     if "--init-db" in sys.argv:
         init_db()
         print("database ready")
+    elif "--notifier" in sys.argv:
+        farm.run_notifier(app)  # service แยก: ตรวจกฎและส่งแจ้งเตือน LINE ทุก 30 วินาที
     elif "--count-users" in sys.argv:
         c = pymysql.connect(**DB)
         with c.cursor() as cur:

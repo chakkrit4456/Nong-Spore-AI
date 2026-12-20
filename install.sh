@@ -27,7 +27,9 @@
 #     ADMIN_USER=admin          ชื่อผู้ดูแลคนแรก (สร้างเฉพาะตอนยังไม่มีผู้ใช้)
 #     ADMIN_PASSWORD=...        ตั้ง/เปลี่ยนรหัสผ่านของ ADMIN_USER เป็นค่านี้ (อย่างน้อย 8 ตัว)
 #  เปลี่ยนรหัสผ่าน admin ภายหลัง: nong-spore-change-password
-#     OPENROUTER_API_KEY=...    เปิดใช้ผู้ช่วย AI "น้องสปอร์" (ไม่ใส่ก็ได้)
+#     OPENROUTER_API_KEY=...    เปิดใช้ผู้ช่วย AI "น้องสปอร์" และการวิเคราะห์ภาพโรงเรือน (ไม่ใส่ก็ได้)
+#     LINE_CHANNEL_TOKEN=...    LINE OA: Channel access token (ตั้งในหน้าเว็บแทนได้)
+#     LINE_CHANNEL_SECRET=...   LINE OA: Channel secret (ตั้งในหน้าเว็บแทนได้)
 #  รันซ้ำได้ (ใช้อัปเดตเวอร์ชันด้วย): รหัสผ่าน token และใบรับรองเดิมจะถูกเก็บไว้
 # =============================================================
 set -euo pipefail
@@ -52,6 +54,8 @@ ARG_ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
 [[ -z "$ARG_ADMIN_PASSWORD" || ${#ARG_ADMIN_PASSWORD} -ge 8 ]] || { echo "ADMIN_PASSWORD ต้องยาวอย่างน้อย 8 ตัว" >&2; exit 1; }
 ARG_OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
 ARG_OPENROUTER_MODEL=${OPENROUTER_MODEL:-}
+ARG_LINE_CHANNEL_TOKEN=${LINE_CHANNEL_TOKEN:-}
+ARG_LINE_CHANNEL_SECRET=${LINE_CHANNEL_SECRET:-}
 ARG_LAN_DNS=${LAN_DNS:-}
 ARG_LAN_DNS_NAMES=${LAN_DNS_NAMES:-}
 ARG_LAN_DEVICE_TOKEN=${LAN_DEVICE_TOKEN:-}
@@ -88,6 +92,8 @@ fi
 [[ -n "$ARG_DEVICE_TOKEN" ]] && DEVICE_TOKEN=$ARG_DEVICE_TOKEN
 [[ -n "$ARG_OPENROUTER_API_KEY" ]] && OPENROUTER_API_KEY=$ARG_OPENROUTER_API_KEY
 [[ -n "$ARG_OPENROUTER_MODEL" ]] && OPENROUTER_MODEL=$ARG_OPENROUTER_MODEL
+[[ -n "$ARG_LINE_CHANNEL_TOKEN" ]] && LINE_CHANNEL_TOKEN=$ARG_LINE_CHANNEL_TOKEN
+[[ -n "$ARG_LINE_CHANNEL_SECRET" ]] && LINE_CHANNEL_SECRET=$ARG_LINE_CHANNEL_SECRET
 [[ -n "$ARG_LAN_DNS" ]] && LAN_DNS=$ARG_LAN_DNS
 [[ -n "$ARG_LAN_DNS_NAMES" ]] && LAN_DNS_NAMES=$ARG_LAN_DNS_NAMES
 [[ -n "$ARG_LAN_DEVICE_TOKEN" ]] && LAN_DEVICE_TOKEN=$ARG_LAN_DEVICE_TOKEN
@@ -104,6 +110,10 @@ RETENTION_DAYS=${RETENTION_DAYS:-180}
 SECRET_KEY=${SECRET_KEY:-$(rand 64)}
 OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
 OPENROUTER_MODEL=${OPENROUTER_MODEL:-anthropic/claude-haiku-5.5}
+LINE_CHANNEL_TOKEN=${LINE_CHANNEL_TOKEN:-}
+LINE_CHANNEL_SECRET=${LINE_CHANNEL_SECRET:-}
+PHOTO_DIR=/var/lib/$APP/photos
+if [[ "$DOMAIN" != "_" ]]; then PUBLIC_URL=${PUBLIC_URL:-https://$DOMAIN}; else PUBLIC_URL=${PUBLIC_URL:-}; fi
 NEW_ADMIN_PASS=""
 [[ "$DEVICE_TOKEN" == "YOUR_DEVICE_TOKEN" ]] && \
   c_warn "DEVICE_TOKEN เป็นค่าตัวอย่างของ spore.ino ใครก็เดาได้ ควรเปลี่ยนเป็นค่าสุ่มทั้งในเฟิร์มแวร์และเซิร์ฟเวอร์"
@@ -125,6 +135,11 @@ OPENROUTER_MODEL=$OPENROUTER_MODEL
 LAN_DEVICE_TOKEN=$LAN_DEVICE_TOKEN
 LAN_DNS=$LAN_DNS
 LAN_DNS_NAMES="$LAN_DNS_NAMES"
+LINE_CHANNEL_TOKEN=$LINE_CHANNEL_TOKEN
+LINE_CHANNEL_SECRET=$LINE_CHANNEL_SECRET
+PUBLIC_URL=$PUBLIC_URL
+PHOTO_DIR=$PHOTO_DIR
+APP_TZ=Asia/Bangkok
 EOF
 chown root:"$SVC_USER" "$ENV_FILE"; chmod 640 "$ENV_FILE"
 umask 022
@@ -144,7 +159,7 @@ c_ok "ฐานข้อมูล $DB_NAME พร้อม"
 c_step "คัดลอกไฟล์แอปไปที่ $APP_DIR"
 mkdir -p "$APP_DIR/static/vendor"
 rm -rf "$APP_DIR/static/img"   # แกลเลอรีรูปถูกถอดออกจากหน้าเว็บแล้ว
-cp "$SRC/server/app.py" "$SRC/server/spore.py" "$APP_DIR/"
+cp "$SRC/server/app.py" "$SRC/server/spore.py" "$SRC/server/farm.py" "$APP_DIR/"
 python3 -m venv --system-site-packages "$APP_DIR/venv"
 "$APP_DIR/venv/bin/python" -m pip install 'edge-tts>=7.2,<8'
 cp -r "$SRC/server/static/." "$APP_DIR/static/"
@@ -185,21 +200,51 @@ User=$SVC_USER
 Group=$SVC_USER
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$ENV_FILE
-ExecStart=$APP_DIR/venv/bin/python -m gunicorn --workers 3 --timeout 90 --bind 127.0.0.1:8000 --access-logfile - app:app
+ExecStart=$APP_DIR/venv/bin/python -m gunicorn --workers 3 --timeout 150 --bind 127.0.0.1:8000 --access-logfile - app:app
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
+StateDirectory=$APP
+ReadWritePaths=/var/lib/$APP
 
 [Install]
 WantedBy=multi-user.target
 EOF
+# service แจ้งเตือน LINE: ตรวจกฎ ตารางรดน้ำ/ระบายอากาศ/เก็บเกี่ยว และสรุปประจำวัน ทุก 30 วินาที
+cat >/etc/systemd/system/$APP-notifier.service <<EOF
+[Unit]
+Description=Nong Spore AI LINE notifier
+After=network-online.target mariadb.service $APP.service
+Wants=network-online.target
+Requires=mariadb.service
+
+[Service]
+User=$SVC_USER
+Group=$SVC_USER
+WorkingDirectory=$APP_DIR
+EnvironmentFile=$ENV_FILE
+Environment=PYTHONUNBUFFERED=1
+ExecStart=$APP_DIR/venv/bin/python app.py --notifier
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory=$APP
+ReadWritePaths=/var/lib/$APP
+
+[Install]
+WantedBy=multi-user.target
+EOF
+install -d -o "$SVC_USER" -g "$SVC_USER" -m 750 /var/lib/$APP "$PHOTO_DIR"
 systemctl daemon-reload
-systemctl enable $APP >/dev/null
-systemctl restart $APP
-c_ok "service $APP ทำงานแล้ว"
+systemctl enable $APP $APP-notifier >/dev/null
+systemctl restart $APP $APP-notifier
+c_ok "service $APP และ $APP-notifier ทำงานแล้ว"
 
 # ---------- 6. ใบรับรอง HTTPS ----------
 # spore.ino ใช้ WiFiClientSecure + setInsecure() จึงต้องส่งผ่าน HTTPS แต่ยอมรับใบรับรองที่เซ็นเอง
@@ -229,7 +274,7 @@ PROXY='
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $ns_proto;
-        proxy_read_timeout 90s;'
+        proxy_read_timeout 150s;'
 
 cat >/etc/nginx/sites-available/$APP <<EOF
 # มาผ่าน Cloudflare Tunnel / reverse proxy ที่ทำ HTTPS ให้แล้ว (มี X-Forwarded-Proto: https
@@ -248,7 +293,7 @@ server {
     listen $HTTP_PORT;
     listen [::]:$HTTP_PORT;
     server_name $DOMAIN $LAN_NAMES_NGINX;
-    client_max_body_size 64k;
+    client_max_body_size 12m;
 
     location = /api/ingest {$PROXY
     }
@@ -270,7 +315,7 @@ server {
     listen [::]:$HTTPS_PORT ssl;
     http2 on;
     server_name $DOMAIN $LAN_NAMES_NGINX;
-    client_max_body_size 64k;
+    client_max_body_size 12m;
 
     ssl_certificate     $SSL_DIR/cert.pem;
     ssl_certificate_key $SSL_DIR/key.pem;
